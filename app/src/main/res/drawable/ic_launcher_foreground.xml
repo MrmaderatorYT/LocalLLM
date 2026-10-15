@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+    The app in one glyph: a chat bubble with a processor inside it — the conversation runs on the
+    device, not somewhere else. The chip echoes the icon the app already uses for models.
+
+    Everything stays within 33dp of the centre of the 108dp canvas, the bubble's tail included,
+    so no launcher mask (circle, squircle, teardrop) cuts into the drawing. The chip is a solid
+    mass with pins on every side: at 48px the pins blur into texture and the shape still reads,
+    which is why the orientation dot carries the "chip" signal on its own.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#FFF7F4FF"
+        android:pathData="M40,26h28a12,12 0 0 1 12,12v16a12,12 0 0 1 -12,12h-24l-12,12l6,-12h-2a12,12 0 0 1 -12,-12v-16a12,12 0 0 1 12,-12z" />
+
+    <!-- Pins, drawn before the body so their ends tuck under it. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40,40.5h6M40,46h6M40,51.5h6M62,40.5h6M62,46h6M62,51.5h6M48.5,32v6M54,32v6M59.5,32v6M48.5,54v6M54,54v6M59.5,54v6"
+        android:strokeWidth="3"
+        android:strokeColor="#FF5B2BD6"
+        android:strokeLineCap="round" />
+
+    <path
+        android:fillColor="#FF5B2BD6"
+        android:pathData="M49,36h10a5,5 0 0 1 5,5v10a5,5 0 0 1 -5,5h-10a5,5 0 0 1 -5,-5v-10a5,5 0 0 1 5,-5z" />
+
+    <path
+        android:fillColor="#FFF7F4FF"
+        android:pathData="M49.4,39.6a2.1,2.1 0 1 0 0,4.2a2.1,2.1 0 1 0 0,-4.2z" />
+</vector>

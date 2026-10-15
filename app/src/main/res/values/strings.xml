@@ -1,0 +1,160 @@
+<resources>
+    <string name="app_name">Local LLM</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Локальний ШІ</string>
+    <string name="chat_input_hint">Повідомлення…</string>
+    <string name="chat_empty_title">Почніть розмову</string>
+    <string name="chat_empty_subtitle">Модель працює повністю офлайн, на вашому пристрої</string>
+    <string name="chat_no_model_title">Модель не обрана</string>
+    <string name="chat_no_model_subtitle">Завантажте модель з Hugging Face, щоб почати спілкування</string>
+    <string name="chat_open_catalog">Відкрити каталог</string>
+    <string name="chat_model_loading">Завантаження моделі в пам\'ять…</string>
+    <string name="chat_model_ready">Готово: %1$s</string>
+    <string name="chat_model_failed_title">Не вдалося завантажити модель</string>
+    <string name="chat_stage_queued">У черзі…</string>
+    <string name="chat_stage_preparing">Готую контекст (це найдовший етап)…</string>
+    <string name="chat_stage_generating">Генерую відповідь…</string>
+    <string name="chat_busy">Модель ще працює над попереднім запитом</string>
+
+    <!-- Diagnostics for a model that refuses to load -->
+    <string name="load_error_file_missing">Файл моделі не знайдено. Можливо, його видалено — завантажте модель ще раз.</string>
+    <string name="load_error_file_empty">Файл моделі порожній. Видаліть його та завантажте заново.</string>
+    <string name="load_error_lfs_pointer">Замість ваг завантажилась заглушка Git LFS. Зазвичай це закритий (gated) репозиторій, який вимагає згоди з ліцензією на сайті Hugging Face.</string>
+    <string name="load_error_not_gguf">Файл не є коректним GGUF — завантаження, найпевніше, обірвалось. Видаліть його та спробуйте ще раз.</string>
+    <string name="load_error_not_standalone">Це допоміжний файл (візуальний проєктор mmproj або частина багатотомної моделі), а не самостійна модель. Оберіть звичайний файл ваг, наприклад із суфіксом Q4_K_M.</string>
+    <string name="load_error_unsupported">llama.cpp не зміг відкрити цю модель. Найімовірніше, її архітектура новіша за вбудовану версію llama.cpp або не вистачає оперативної пам\'яті. Спробуйте меншу модель.</string>
+    <string name="load_error_context">Ваги завантажились, але не вдалося створити контекст — не вистачає пам\'яті. Спробуйте меншу модель.</string>
+    <!-- Reasoning trace -->
+    <string name="chat_reasoning">Як модель думала</string>
+    <string name="chat_reasoning_active">Модель думає…</string>
+    <string name="chat_answer_truncated">Відповіді немає: ліміт токенів вичерпався ще під час роздумів. Скоротіть роздуми в меню «Роздуми моделі» або поставте питання конкретніше.</string>
+    <string name="reasoning_title">Роздуми моделі</string>
+    <string name="reasoning_off">Без роздумів (відповідь одразу)</string>
+    <string name="reasoning_default">Як у моделі за замовчуванням</string>
+    <string name="reasoning_minimal">Мінімальні</string>
+    <string name="reasoning_low">Короткі</string>
+    <string name="reasoning_medium">Середні</string>
+    <string name="reasoning_high">Довгі</string>
+    <string name="reasoning_max">Максимальні</string>
+    <string name="reasoning_applied">Роздуми: %1$s</string>
+
+    <string name="chat_generation_stopped">Генерацію зупинено</string>
+    <string name="chat_generation_failed">Помилка генерації: %1$s</string>
+    <string name="chat_copied">Відповідь скопійовано</string>
+    <string name="chat_no_model_selected">Спочатку оберіть модель</string>
+
+    <string name="role_assistant">Асистент</string>
+
+    <!-- Toolbar and menu -->
+    <string name="action_new_chat">Новий чат</string>
+    <string name="action_installed_models">Мої моделі</string>
+    <string name="action_catalog">Каталог Hugging Face</string>
+    <string name="action_rich_format">Формат Notion (Markdown + LaTeX)</string>
+    <string name="format_rich_enabled">Відповіді у форматі Notion увімкнено</string>
+    <string name="format_rich_disabled">Відповіді у форматі Notion вимкнено</string>
+
+    <!-- Generation settings -->
+    <string name="action_generation_settings">Параметри генерації</string>
+    <string name="settings_title">Параметри генерації</string>
+    <string name="settings_subtitle">Діють одразу, для всіх чатів</string>
+    <string name="settings_tokens_title">Ліміт відповіді</string>
+    <plurals name="tokens_count">
+        <item quantity="one">%d токен</item>
+        <item quantity="few">%d токени</item>
+        <item quantity="many">%d токенів</item>
+        <item quantity="other">%d токена</item>
+    </plurals>
+    <string name="settings_tokens_caption">Скільки токенів модель може видати за один хід. Роздуми витрачають цей самий ліміт, тому якщо відповідь обривається на роздумах — підніміть значення. Більший ліміт означає довше очікування, а вище за контекст підняти не вийде.</string>
+    <string name="settings_temperature_title">Температура</string>
+    <string name="settings_temperature_value">%1$s · %2$s</string>
+    <string name="settings_temperature_caption">Наскільку вільно модель обирає слова. Нижче — точніше й повторюваніше, вище — різноманітніше, але з більшою ймовірністю вигадок.</string>
+    <string name="settings_temperature_exact">майже без варіацій</string>
+    <string name="settings_temperature_balanced">стримана</string>
+    <string name="settings_temperature_creative">творча</string>
+    <string name="settings_temperature_wild">непередбачувана</string>
+    <string name="settings_context_title">Контекст: %1$s</string>
+    <string name="settings_context_caption">Скільки розмови модель тримає в пам\'яті — і межа для ліміту вище. Обирається автоматично за обсягом RAM пристрою: від нього залежить, чи модель узагалі запуститься.</string>
+    <string name="settings_reset">Скинути до типових</string>
+
+    <!-- History drawer -->
+    <string name="history_title">Історія чатів</string>
+    <string name="history_empty">Тут з\'являться ваші розмови</string>
+    <string name="history_deleted">Чат видалено</string>
+    <string name="history_session_meta">%1$s • %2$d повідомл.</string>
+
+    <!-- Model catalogue -->
+    <string name="catalog_title">Каталог моделей</string>
+    <string name="catalog_search_hint">Пошук моделей GGUF…</string>
+    <string name="catalog_empty">За запитом «%1$s» нічого не знайдено.\n\nHugging Face шукає точним збігом у назві репозиторію — перевірте написання (наприклад, «uncensored», а не «uncensoured») або спробуйте коротший запит.</string>
+    <string name="catalog_empty_device_fit">Під ваш пристрій нічого не підійшло за запитом «%1$s».\n\nЗнайдені моделі завеликі для наявної пам\'яті. Вимкніть «%2$s», щоб побачити всі результати, або спробуйте інший запит.</string>
+
+    <!-- Filters -->
+    <string name="filter_uncensored">Нецензурні</string>
+    <string name="device_fit_title">Найкраще для мого пристрою</string>
+    <string name="device_scanning">Сканування пристрою…</string>
+    <string name="device_summary">%1$s RAM • %2$d ядер • %3$s вільно • %4$s\nРекомендовано моделі до %5$s (≈%6$s у Q4)</string>
+    <string name="device_summary_billions">%1$.1fB</string>
+    <string name="catalog_failed">Не вдалося завантажити список: %1$s</string>
+    <string name="catalog_author_unknown">Спільнота</string>
+    <string name="catalog_downloads">%1$s завантажень</string>
+    <string name="catalog_likes">%1$s вподобань</string>
+
+    <!-- Model families that run well on a phone; used as one-tap searches. -->
+    <string-array name="catalog_suggestions" translatable="false">
+        <item>gemma</item>
+        <item>llama</item>
+        <item>qwen</item>
+        <item>phi</item>
+        <item>mistral</item>
+        <item>smollm</item>
+    </string-array>
+
+    <!-- Model details sheet -->
+    <string name="details_description">Опис</string>
+    <string name="details_description_missing">Автор не додав опис до цієї моделі.</string>
+    <string name="details_files">Файли моделі</string>
+    <string name="details_files_missing">У цьому репозиторії немає GGUF-файлів</string>
+    <string name="details_failed">Не вдалося отримати дані: %1$s</string>
+    <string name="details_retry">Повторити</string>
+    <string name="details_installed">Встановлено</string>
+    <string name="details_too_large">Завелика для пристрою</string>
+    <string name="details_unquantised">Без квантизації — надто повільна</string>
+    <string name="details_oversize_title">Модель може не запуститись</string>
+    <string name="details_oversize_message">Файл важить %1$s, а для вашого пристрою рекомендовано до %2$s. Модель, найімовірніше, не поміститься в пам\'ять і застосунок буде закрито системою.\n\nВсе одно завантажити?</string>
+    <string name="details_oversize_confirm">Завантажити</string>
+    <string name="download_started">Завантаження почалось</string>
+    <string name="download_finished">Модель завантажена: %1$s</string>
+    <string name="download_failed">Помилка завантаження: %1$s</string>
+    <string name="download_cancelled">Завантаження скасовано</string>
+    <string name="download_progress">%1$s / %2$s • %3$s</string>
+    <string name="download_waiting">Підготовка…</string>
+
+    <!-- Installed models sheet -->
+    <string name="models_title">Мої моделі</string>
+    <string name="models_empty">Ви ще не завантажили жодної моделі</string>
+    <string name="models_meta">%1$s • %2$s</string>
+    <string name="models_origin_unknown">Локальний файл</string>
+    <string name="models_switched">Активна модель: %1$s</string>
+    <string name="models_delete_title">Видалити модель?</string>
+    <string name="models_delete_message">Файл «%1$s» буде видалено з пам\'яті пристрою.</string>
+    <string name="models_deleted">Модель видалено</string>
+    <string name="models_delete_active">Не можна видалити модель, яка зараз використовується</string>
+    <string name="models_free_space">Вільно: %1$s</string>
+
+    <!-- Shared -->
+    <string name="common_cancel">Скасувати</string>
+    <string name="common_delete">Видалити</string>
+    <string name="common_close">Закрити</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_send">Надіслати</string>
+    <string name="cd_stop">Зупинити генерацію</string>
+    <string name="cd_open_history">Відкрити історію</string>
+    <string name="cd_back">Назад</string>
+    <string name="cd_delete_chat">Видалити чат</string>
+    <string name="cd_delete_model">Видалити модель</string>
+    <string name="cd_copy_answer">Копіювати відповідь</string>
+    <string name="cd_download_file">Завантажити файл</string>
+    <string name="cd_cancel_download">Скасувати завантаження</string>
+</resources>

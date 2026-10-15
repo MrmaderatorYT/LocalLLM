@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actionInstalledModels"
+        android:icon="@drawable/ic_memory"
+        android:title="@string/action_installed_models"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/actionCatalog"
+        android:icon="@drawable/ic_cloud_download"
+        android:title="@string/action_catalog"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/actionGenerationSettings"
+        android:icon="@drawable/ic_tune"
+        android:title="@string/action_generation_settings"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actionReasoning"
+        android:icon="@drawable/ic_sparkle"
+        android:title="@string/reasoning_title"
+        android:visible="false"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actionRichFormat"
+        android:checkable="true"
+        android:icon="@drawable/ic_format"
+        android:title="@string/action_rich_format"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actionNewChat"
+        android:icon="@drawable/ic_add"
+        android:title="@string/action_new_chat"
+        app:showAsAction="never" />
+
+</menu>

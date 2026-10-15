@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+    Adaptive icon background: a violet field lit from the bubble's side, so the near-white
+    foreground reads on it under every mask shape. Only the central 72dp of the 108dp canvas is
+    guaranteed to be visible, which is why the edges carry no detail.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0h108v108H0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="92"
+                android:endY="100"
+                android:startX="16"
+                android:startY="8"
+                android:type="linear">
+                <item
+                    android:color="#FF5B2BD6"
+                    android:offset="0" />
+                <item
+                    android:color="#FF3E1C9E"
+                    android:offset="0.55" />
+                <item
+                    android:color="#FF23105E"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M0,0h108v108H0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="42"
+                android:centerY="36"
+                android:gradientRadius="54"
+                android:type="radial">
+                <item
+                    android:color="#4DFFFFFF"
+                    android:offset="0" />
+                <item
+                    android:color="#00FFFFFF"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

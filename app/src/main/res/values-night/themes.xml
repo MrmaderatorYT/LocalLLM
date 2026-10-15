@@ -1,0 +1,10 @@
+<resources>
+
+    <style name="Base.Theme.LocalLLM" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.LocalLLM.BottomSheetDialog</item>
+    </style>
+
+</resources>
