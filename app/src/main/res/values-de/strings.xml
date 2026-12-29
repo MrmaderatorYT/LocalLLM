@@ -38,6 +38,7 @@
     <string name="reasoning_applied">Überlegungen: %1$s</string>
 
     <string name="chat_generation_stopped">Generierung gestoppt</string>
+    <string name="chat_empty_answer">Das Modell hat nicht geantwortet. Formuliere deine Nachricht anders.</string>
     <string name="chat_generation_failed">Fehler bei der Generierung: %1$s</string>
     <string name="chat_copied">Antwort kopiert</string>
     <string name="chat_no_model_selected">Wähle zuerst ein Modell aus</string>
@@ -139,4 +140,59 @@
     <string name="cd_copy_answer">Antwort kopieren</string>
     <string name="cd_download_file">Datei herunterladen</string>
     <string name="cd_cancel_download">Download abbrechen</string>
+
+    <!-- Catalog and downloads -->
+    <string name="filter_photos">Fotos und Text</string>
+    <string name="filter_speech">Sprache</string>
+    <string name="details_size_with_projector">%1$s + %2$s für Fotos oder Audio</string>
+    <string name="details_projector_missing">Ohne Unterstützung für Fotos und Audio installiert. Tippe auf die Schaltfläche, um sie hinzuzufügen.</string>
+
+    <!-- Attachments -->
+    <string name="cd_attach">Foto oder Aufnahme anhängen</string>
+    <string name="attach_photo">Foto aus der Galerie</string>
+    <string name="attach_camera">Foto aufnehmen</string>
+    <string name="attach_audio">Audiodatei</string>
+    <string name="attachment_photo">Foto</string>
+    <string name="attachment_importing">Datei wird vorbereitet…</string>
+    <string name="attachment_photo_hint">Frag etwas zum Foto oder sende es einfach so, um den Text zu übernehmen</string>
+    <string name="attachment_audio_hint">Aufnahme, %1$s. Sende sie einfach so, um ein Transkript zu erhalten</string>
+    <string name="cd_remove_attachment">Anhang entfernen</string>
+    <string name="chat_stage_looking">Foto wird angesehen…</string>
+    <string name="chat_stage_listening">Aufnahme wird angehört…</string>
+    <string name="media_unreadable">Diese Datei lässt sich nicht öffnen. Sie ist möglicherweise beschädigt oder hat ein nicht unterstütztes Format.</string>
+    <string name="media_too_long">Die Aufnahme ist zu lang. Möglich sind höchstens %1$d Minuten, teile sie also auf.</string>
+    <string name="media_no_app">Auf diesem Gerät gibt es dafür keine App</string>
+    <string name="media_unsupported_title">Das Modell kann diese Datei nicht öffnen</string>
+    <string name="turn_error_media_unsupported">Das aktuelle Modell versteht solche Dateien nicht. Lade eines herunter, das mit Fotos oder Sprache umgehen kann.</string>
+    <string name="turn_error_context_full">Die Nachricht passt nicht in den Speicher des Modells. Kürze sie oder beginne einen neuen Chat.</string>
+    <string name="turn_error_photo_required">Dieses Modell liest nur Text aus Fotos. Hänge ein Foto an oder wähle ein anderes Modell.</string>
+    <string name="turn_error_recording_required">Dieses Modell wandelt nur Sprache in Text um. Hänge eine Aufnahme an oder tippe auf das Mikrofon.</string>
+
+    <!-- Speech -->
+    <string name="cd_speak">Sprechen</string>
+    <string name="cd_finish_recording">Aufnahme beenden</string>
+    <string name="cd_read_aloud">Vorlesen</string>
+    <string name="cd_stop_reading">Vorlesen beenden</string>
+    <string name="action_voice_conversation">Sprachunterhaltung</string>
+    <string name="voice_listening">Ich höre zu…</string>
+    <string name="voice_listening_hint">Sprich und mach dann eine Pause. Du kannst auch hier tippen, wenn du fertig bist.</string>
+    <string name="voice_thinking">Ich denke nach…</string>
+    <string name="voice_thinking_hint">Die Antwort wird vorgelesen</string>
+    <string name="voice_speaking">Ich antworte…</string>
+    <string name="voice_speaking_hint">Tippe hier, um zu unterbrechen</string>
+    <string name="voice_paused">Pausiert</string>
+    <string name="voice_paused_hint">Tippe hier, um zu sprechen</string>
+    <string name="voice_end">Beenden</string>
+    <string name="voice_nothing_heard">Es war nichts zu hören. Versuche es noch einmal.</string>
+    <string name="voice_failed">Die Spracherkennung ist fehlgeschlagen. Versuche es noch einmal.</string>
+    <string name="voice_permission_denied">Erlaube in den App-Einstellungen den Zugriff auf das Mikrofon, um zu sprechen</string>
+    <string name="voice_language_unsupported">Die Spracherkennung des Telefons kennt deine Sprache nicht. Lade ein Sprachmodell aus dem Katalog herunter.</string>
+    <string name="voice_needs_chat_model">Dieses Modell erkennt nur Text oder Sprache. Wähle für eine Unterhaltung ein Chatmodell.</string>
+    <string name="voice_system_title">Spracherkennung des Telefons verwenden?</string>
+    <string name="voice_system_message">Dieses Modell kann nicht hören, daher wandelt der Sprachdienst des Telefons deine Worte in Text um. Je nach Telefon kann er Audio ins Internet senden. Damit alles auf dem Gerät bleibt, lade stattdessen ein Modell für Sprache herunter.</string>
+    <string name="voice_system_accept">Verwenden</string>
+    <string name="voice_unavailable_title">Spracherkennung nicht verfügbar</string>
+    <string name="voice_unavailable_message">Das aktuelle Modell kann nicht hören, und dieses Gerät hat keine eigene Spracherkennung. Lade ein Modell für Sprache aus dem Katalog herunter.</string>
+    <string name="voice_no_engine">Auf diesem Gerät gibt es keine Sprachausgabe. Installiere eine aus einem App-Store.</string>
+    <string name="voice_no_language">Für diese Sprache gibt es keine Stimme: %1$s. Füge sie in den Einstellungen der Sprachausgabe hinzu.</string>
 </resources>

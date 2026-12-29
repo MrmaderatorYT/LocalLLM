@@ -38,6 +38,7 @@
     <string name="reasoning_applied">Raciocínio: %1$s</string>
 
     <string name="chat_generation_stopped">Geração interrompida</string>
+    <string name="chat_empty_answer">O modelo não respondeu. Tente reformular a mensagem.</string>
     <string name="chat_generation_failed">Erro na geração: %1$s</string>
     <string name="chat_copied">Resposta copiada</string>
     <string name="chat_no_model_selected">Selecione um modelo primeiro</string>
@@ -140,4 +141,59 @@
     <string name="cd_copy_answer">Copiar resposta</string>
     <string name="cd_download_file">Baixar arquivo</string>
     <string name="cd_cancel_download">Cancelar download</string>
+
+    <!-- Catalog and downloads -->
+    <string name="filter_photos">Fotos e texto</string>
+    <string name="filter_speech">Fala</string>
+    <string name="details_size_with_projector">%1$s + %2$s para fotos ou áudio</string>
+    <string name="details_projector_missing">Instalado sem suporte a fotos e áudio. Toque no botão para adicionar.</string>
+
+    <!-- Attachments -->
+    <string name="cd_attach">Anexar uma foto ou gravação</string>
+    <string name="attach_photo">Foto da galeria</string>
+    <string name="attach_camera">Tirar uma foto</string>
+    <string name="attach_audio">Arquivo de áudio</string>
+    <string name="attachment_photo">Foto</string>
+    <string name="attachment_importing">Preparando o arquivo…</string>
+    <string name="attachment_photo_hint">Pergunte sobre a foto ou envie como está para extrair o texto</string>
+    <string name="attachment_audio_hint">Gravação, %1$s. Envie como está para obter a transcrição</string>
+    <string name="cd_remove_attachment">Remover anexo</string>
+    <string name="chat_stage_looking">Olhando a foto…</string>
+    <string name="chat_stage_listening">Ouvindo a gravação…</string>
+    <string name="media_unreadable">Não foi possível abrir este arquivo. Ele pode estar corrompido ou ter um formato incompatível.</string>
+    <string name="media_too_long">A gravação é longa demais. O limite é de %1$d minutos, então divida-a em partes.</string>
+    <string name="media_no_app">Não há nenhum aplicativo para isso no dispositivo</string>
+    <string name="media_unsupported_title">O modelo não consegue abrir este arquivo</string>
+    <string name="turn_error_media_unsupported">O modelo atual não entende arquivos deste tipo. Baixe um que funcione com fotos ou fala.</string>
+    <string name="turn_error_context_full">A mensagem não cabe na memória do modelo. Encurte-a ou comece um novo chat.</string>
+    <string name="turn_error_photo_required">Este modelo só lê texto de fotos. Anexe uma foto ou escolha outro modelo.</string>
+    <string name="turn_error_recording_required">Este modelo só converte fala em texto. Anexe uma gravação ou toque no microfone.</string>
+
+    <!-- Speech -->
+    <string name="cd_speak">Falar</string>
+    <string name="cd_finish_recording">Concluir gravação</string>
+    <string name="cd_read_aloud">Ler em voz alta</string>
+    <string name="cd_stop_reading">Parar a leitura</string>
+    <string name="action_voice_conversation">Conversa por voz</string>
+    <string name="voice_listening">Ouvindo…</string>
+    <string name="voice_listening_hint">Fale e depois faça uma pausa. Você também pode tocar aqui quando terminar.</string>
+    <string name="voice_thinking">Pensando…</string>
+    <string name="voice_thinking_hint">A resposta será lida em voz alta</string>
+    <string name="voice_speaking">Respondendo…</string>
+    <string name="voice_speaking_hint">Toque aqui para interromper</string>
+    <string name="voice_paused">Em pausa</string>
+    <string name="voice_paused_hint">Toque aqui para falar</string>
+    <string name="voice_end">Encerrar</string>
+    <string name="voice_nothing_heard">Nada foi ouvido. Tente de novo.</string>
+    <string name="voice_failed">Não foi possível reconhecer a fala. Tente de novo.</string>
+    <string name="voice_permission_denied">Para falar, permita o acesso ao microfone nas configurações do aplicativo</string>
+    <string name="voice_language_unsupported">O reconhecimento de fala do telefone não conhece o seu idioma. Baixe um modelo de fala do catálogo.</string>
+    <string name="voice_needs_chat_model">Este modelo só reconhece texto ou fala. Escolha um modelo de chat para conversar.</string>
+    <string name="voice_system_title">Usar o reconhecimento de fala do telefone?</string>
+    <string name="voice_system_message">Este modelo não consegue ouvir, então o serviço de fala do telefone vai converter suas palavras em texto. Dependendo do telefone, ele pode enviar o áudio para a internet. Para manter tudo no dispositivo, baixe um modelo de fala.</string>
+    <string name="voice_system_accept">Usar</string>
+    <string name="voice_unavailable_title">Reconhecimento de fala indisponível</string>
+    <string name="voice_unavailable_message">O modelo atual não consegue ouvir e este dispositivo não tem reconhecimento de fala próprio. Baixe um modelo de fala do catálogo.</string>
+    <string name="voice_no_engine">Este dispositivo não tem síntese de voz. Instale uma em uma loja de aplicativos.</string>
+    <string name="voice_no_language">Não há voz para este idioma: %1$s. Adicione-a nas configurações de síntese de voz do dispositivo.</string>
 </resources>

@@ -3,11 +3,13 @@ package com.ccs.localllm.ui.chat;
 import com.ccs.localllm.core.Async;
 import com.ccs.localllm.core.Callback;
 import com.ccs.localllm.core.Cancellable;
-import com.ccs.localllm.core.Texts;
 import com.ccs.localllm.data.chat.ChatRepository;
 import com.ccs.localllm.llm.ConversationService;
+import com.ccs.localllm.llm.TurnRejectedException;
+import com.ccs.localllm.model.Attachment;
 import com.ccs.localllm.model.ChatMessage;
 import com.ccs.localllm.model.ChatSession;
+import com.ccs.localllm.model.UserTurn;
 
 import java.util.List;
 
@@ -34,13 +36,22 @@ public final class ChatPresenter {
 
         void showGenerationStarted();
 
+        /** A photo is being looked at, or a recording listened to. */
+        void showReadingAttachment(Attachment attachment);
+
         void showPartialAnswer(String text);
 
         void showAnswer(ChatMessage message);
 
         void showGenerationStopped();
 
+        /** @param spoken the message was a recording without any words of the user. */
+        void showNoAnswer(boolean spoken);
+
         void showError(Throwable error);
+
+        /** The loaded model cannot take this kind of message, so it was not sent. */
+        void showRejection(TurnRejectedException reason);
     }
 
     private final ChatRepository repository;
@@ -95,16 +106,24 @@ public final class ChatPresenter {
     }
 
     /**
-     * @return false when the message was not accepted, so the caller can keep the text in
-     * the composer instead of silently dropping it.
+     * @return false when the message was not accepted, so the caller can keep it in the
+     * composer instead of silently dropping it.
      */
-    public boolean send(String text) {
-        if (sessionId == ChatSession.NO_ID || Texts.isBlank(text)) {
+    public boolean send(UserTurn turn) {
+        if (sessionId == ChatSession.NO_ID || turn.isEmpty()) {
             return false;
         }
         if (generating) {
             if (view != null) {
                 view.showBusy();
+            }
+            return false;
+        }
+        try {
+            conversation.requireSupported(turn);
+        } catch (TurnRejectedException unsupported) {
+            if (view != null) {
+                view.showRejection(unsupported);
             }
             return false;
         }
@@ -114,7 +133,7 @@ public final class ChatPresenter {
         if (view != null) {
             view.showWorkAccepted();
         }
-        generation = conversation.send(sessionId, text.trim(), new StreamHandler());
+        generation = conversation.send(sessionId, turn, new StreamHandler(turn));
         return true;
     }
 
@@ -123,6 +142,12 @@ public final class ChatPresenter {
     }
 
     private final class StreamHandler implements ConversationService.StreamCallback {
+
+        private final UserTurn turn;
+
+        StreamHandler(UserTurn turn) {
+            this.turn = turn;
+        }
 
         @Override
         public void onUserMessageStored(ChatMessage message) {
@@ -146,6 +171,13 @@ public final class ChatPresenter {
         }
 
         @Override
+        public void onReadingAttachment(Attachment attachment) {
+            if (view != null) {
+                view.showReadingAttachment(attachment);
+            }
+        }
+
+        @Override
         public void onPartialResponse(String text) {
             if (view != null) {
                 view.showPartialAnswer(text);
@@ -165,6 +197,15 @@ public final class ChatPresenter {
             generating = false;
             if (view != null) {
                 view.showGenerationStopped();
+            }
+        }
+
+        @Override
+        public void onEmptyAnswer() {
+            generating = false;
+            if (view != null) {
+                view.showNoAnswer(turn.hasAttachment() && turn.attachment().isAudio()
+                        && turn.text().isEmpty());
             }
         }
 

@@ -1,5 +1,7 @@
 package com.ccs.localllm.ui.models;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -14,6 +16,7 @@ import com.ccs.localllm.databinding.ActivityModelCatalogBinding;
 import com.ccs.localllm.di.ServiceLocator;
 import com.ccs.localllm.model.DeviceFitPolicy;
 import com.ccs.localllm.model.DeviceProfile;
+import com.ccs.localllm.model.MediaFilter;
 import com.ccs.localllm.model.ModelQuery;
 import com.ccs.localllm.model.RemoteModel;
 import com.ccs.localllm.ui.common.Debouncer;
@@ -22,20 +25,26 @@ import com.google.android.material.chip.Chip;
 import java.util.List;
 
 /**
- * Search over the Hugging Face Hub with two filters — uncensored models only, and models
- * this phone can actually run. Tapping a result opens {@link ModelDetailsSheet}.
+ * Search over the Hugging Face Hub with filters: models that take photos or speech, uncensored
+ * models, and models this phone can actually run. Tapping a result opens {@link ModelDetailsSheet}.
  */
 public final class ModelCatalogActivity extends AppCompatActivity
         implements CatalogPresenter.View, RemoteModelAdapter.Listener {
 
     private static final long SEARCH_DELAY_MS = 450L;
     private static final String INITIAL_QUERY = "gguf";
+    private static final String EXTRA_MEDIA = "media";
 
     private ActivityModelCatalogBinding binding;
     private RemoteModelAdapter adapter;
     private CatalogPresenter presenter;
 
     private final Debouncer searchDebouncer = new Debouncer(SEARCH_DELAY_MS);
+
+    /** @param media the filter to open the catalogue with. */
+    public static Intent intent(Context context, MediaFilter media) {
+        return new Intent(context, ModelCatalogActivity.class).putExtra(EXTRA_MEDIA, media.name());
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +63,7 @@ public final class ModelCatalogActivity extends AppCompatActivity
         binding.swipeRefresh.setOnRefreshListener(this::runSearch);
         bindSearchInput();
         bindSuggestionChips();
+        checkRequestedFilter();
         bindFilters();
 
         presenter.attach(this);
@@ -168,14 +178,26 @@ public final class ModelCatalogActivity extends AppCompatActivity
         });
     }
 
-    /** Both filters re-run the current query immediately; neither touches the search text. */
+    private void checkRequestedFilter() {
+        String media = getIntent().getStringExtra(EXTRA_MEDIA);
+        binding.chipPhotos.setChecked(MediaFilter.PHOTOS.name().equals(media));
+        binding.chipSpeech.setChecked(MediaFilter.SPEECH.name().equals(media));
+    }
+
+    /** The filters re-run the current query immediately and leave the search text alone. */
     private void bindFilters() {
-        binding.chipUncensored.setOnCheckedChangeListener((button, checked) -> runSearch());
+        binding.chipGroupFilters.setOnCheckedStateChangeListener((group, checkedIds) -> runSearch());
         binding.switchDeviceFit.setOnCheckedChangeListener((button, checked) -> runSearch());
     }
 
     private ModelQuery currentQuery() {
-        return new ModelQuery(String.valueOf(binding.editSearch.getText()),
-                binding.chipUncensored.isChecked());
+        MediaFilter media = binding.chipPhotos.isChecked() ? MediaFilter.PHOTOS
+                : binding.chipSpeech.isChecked() ? MediaFilter.SPEECH : MediaFilter.ANY;
+        String text = String.valueOf(binding.editSearch.getText());
+        if (media != MediaFilter.ANY && INITIAL_QUERY.equals(text.trim())) {
+            // The prefilled term is only a stand-in for "everything".
+            text = "";
+        }
+        return new ModelQuery(text, binding.chipUncensored.isChecked(), media);
     }
 }

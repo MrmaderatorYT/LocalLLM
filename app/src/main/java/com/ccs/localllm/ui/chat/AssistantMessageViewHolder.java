@@ -43,9 +43,17 @@ final class AssistantMessageViewHolder extends MessageViewHolder {
     void bind(ChatMessage message, boolean streaming) {
         renderText(message, streaming);
         binding.buttonCopy.setVisibility(streaming ? View.GONE : View.VISIBLE);
+        binding.buttonSpeak.setVisibility(streaming ? View.GONE : View.VISIBLE);
+        binding.buttonSpeak.setOnClickListener(view -> listener.onSpeakRequested(message));
         binding.buttonCopy.setOnClickListener(view -> listener.onCopyRequested(message));
         binding.reasoningHeader.setOnClickListener(
                 view -> reasoningState.toggle(getBindingAdapterPosition(), message.id()));
+    }
+
+    void showSpeaking(boolean speaking) {
+        binding.buttonSpeak.setImageResource(speaking ? R.drawable.ic_stop : R.drawable.ic_volume_up);
+        binding.buttonSpeak.setContentDescription(binding.getRoot().getContext().getString(
+                speaking ? R.string.cd_stop_reading : R.string.cd_read_aloud));
     }
 
     @Override

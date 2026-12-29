@@ -38,6 +38,7 @@
     <string name="reasoning_applied">Rozumowanie: %1$s</string>
 
     <string name="chat_generation_stopped">Zatrzymano generowanie</string>
+    <string name="chat_empty_answer">Model nie odpowiedział. Spróbuj inaczej sformułować wiadomość.</string>
     <string name="chat_generation_failed">Błąd generowania: %1$s</string>
     <string name="chat_copied">Skopiowano odpowiedź</string>
     <string name="chat_no_model_selected">Najpierw wybierz model</string>
@@ -141,4 +142,59 @@
     <string name="cd_copy_answer">Kopiuj odpowiedź</string>
     <string name="cd_download_file">Pobierz plik</string>
     <string name="cd_cancel_download">Anuluj pobieranie</string>
+
+    <!-- Catalog and downloads -->
+    <string name="filter_photos">Zdjęcia i tekst</string>
+    <string name="filter_speech">Mowa</string>
+    <string name="details_size_with_projector">%1$s + %2$s na zdjęcia lub dźwięk</string>
+    <string name="details_projector_missing">Zainstalowano bez obsługi zdjęć i dźwięku. Naciśnij przycisk, aby ją dodać.</string>
+
+    <!-- Attachments -->
+    <string name="cd_attach">Dołącz zdjęcie lub nagranie</string>
+    <string name="attach_photo">Zdjęcie z galerii</string>
+    <string name="attach_camera">Zrób zdjęcie</string>
+    <string name="attach_audio">Plik dźwiękowy</string>
+    <string name="attachment_photo">Zdjęcie</string>
+    <string name="attachment_importing">Przygotowywanie pliku…</string>
+    <string name="attachment_photo_hint">Zapytaj o zdjęcie albo wyślij je bez tekstu, aby odczytać z niego tekst</string>
+    <string name="attachment_audio_hint">Nagranie, %1$s. Wyślij je bez tekstu, aby otrzymać transkrypcję</string>
+    <string name="cd_remove_attachment">Usuń załącznik</string>
+    <string name="chat_stage_looking">Oglądam zdjęcie…</string>
+    <string name="chat_stage_listening">Słucham nagrania…</string>
+    <string name="media_unreadable">Nie można otworzyć tego pliku. Może być uszkodzony lub mieć nieobsługiwany format.</string>
+    <string name="media_too_long">Nagranie jest za długie. Limit to %1$d min, więc podziel je na części.</string>
+    <string name="media_no_app">Na tym urządzeniu nie ma odpowiedniej aplikacji</string>
+    <string name="media_unsupported_title">Model nie może otworzyć tego pliku</string>
+    <string name="turn_error_media_unsupported">Obecny model nie rozumie takich plików. Pobierz taki, który obsługuje zdjęcia lub mowę.</string>
+    <string name="turn_error_context_full">Wiadomość nie mieści się w pamięci modelu. Skróć ją albo rozpocznij nowy czat.</string>
+    <string name="turn_error_photo_required">Ten model tylko odczytuje tekst ze zdjęć. Dołącz zdjęcie albo wybierz inny model.</string>
+    <string name="turn_error_recording_required">Ten model tylko zamienia mowę na tekst. Dołącz nagranie albo naciśnij mikrofon.</string>
+
+    <!-- Speech -->
+    <string name="cd_speak">Mów</string>
+    <string name="cd_finish_recording">Zakończ nagrywanie</string>
+    <string name="cd_read_aloud">Przeczytaj na głos</string>
+    <string name="cd_stop_reading">Zatrzymaj czytanie</string>
+    <string name="action_voice_conversation">Rozmowa głosowa</string>
+    <string name="voice_listening">Słucham…</string>
+    <string name="voice_listening_hint">Mów, a potem zrób pauzę. Możesz też nacisnąć tutaj, gdy skończysz.</string>
+    <string name="voice_thinking">Myślę…</string>
+    <string name="voice_thinking_hint">Odpowiedź zostanie odczytana na głos</string>
+    <string name="voice_speaking">Odpowiadam…</string>
+    <string name="voice_speaking_hint">Naciśnij tutaj, aby przerwać</string>
+    <string name="voice_paused">Wstrzymano</string>
+    <string name="voice_paused_hint">Naciśnij tutaj, aby mówić</string>
+    <string name="voice_end">Zakończ</string>
+    <string name="voice_nothing_heard">Nic nie było słychać. Spróbuj ponownie.</string>
+    <string name="voice_failed">Nie udało się rozpoznać mowy. Spróbuj ponownie.</string>
+    <string name="voice_permission_denied">Aby mówić, zezwól na dostęp do mikrofonu w ustawieniach aplikacji</string>
+    <string name="voice_language_unsupported">Rozpoznawanie mowy w telefonie nie zna Twojego języka. Pobierz model mowy z katalogu.</string>
+    <string name="voice_needs_chat_model">Ten model tylko rozpoznaje tekst lub mowę. Do rozmowy wybierz model czatu.</string>
+    <string name="voice_system_title">Użyć rozpoznawania mowy telefonu?</string>
+    <string name="voice_system_message">Ten model nie słyszy, więc Twoje słowa zamieni na tekst usługa mowy telefonu. Zależnie od telefonu może ona wysyłać dźwięk do internetu. Aby wszystko zostało na urządzeniu, pobierz zamiast tego model mowy.</string>
+    <string name="voice_system_accept">Użyj</string>
+    <string name="voice_unavailable_title">Rozpoznawanie mowy jest niedostępne</string>
+    <string name="voice_unavailable_message">Obecny model nie słyszy, a to urządzenie nie ma własnego rozpoznawania mowy. Pobierz model mowy z katalogu.</string>
+    <string name="voice_no_engine">Na tym urządzeniu nie ma syntezatora mowy. Zainstaluj go ze sklepu z aplikacjami.</string>
+    <string name="voice_no_language">Brak głosu dla tego języka: %1$s. Dodaj go w ustawieniach syntezy mowy urządzenia.</string>
 </resources>

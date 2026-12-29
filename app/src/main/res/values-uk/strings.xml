@@ -38,6 +38,7 @@
     <string name="reasoning_applied">Роздуми: %1$s</string>
 
     <string name="chat_generation_stopped">Генерацію зупинено</string>
+    <string name="chat_empty_answer">Модель нічого не відповіла. Спробуйте переформулювати повідомлення.</string>
     <string name="chat_generation_failed">Помилка генерації: %1$s</string>
     <string name="chat_copied">Відповідь скопійовано</string>
     <string name="chat_no_model_selected">Спочатку оберіть модель</string>
@@ -87,7 +88,7 @@
     <string name="catalog_empty_device_fit">Під ваш пристрій нічого не підійшло за запитом «%1$s».\n\nЗнайдені моделі завеликі для наявної пам\'яті. Вимкніть «%2$s», щоб побачити всі результати, або спробуйте інший запит.</string>
 
     <!-- Filters -->
-    <string name="filter_uncensored">Нецензурні</string>
+    <string name="filter_uncensored">Без цензури</string>
     <string name="device_fit_title">Найкраще для мого пристрою</string>
     <string name="device_scanning">Сканування пристрою…</string>
     <string name="device_summary">%1$s RAM • %2$d ядер • %3$s вільно • %4$s\nРекомендовано моделі до %5$s (≈%6$s у Q4)</string>
@@ -141,4 +142,59 @@
     <string name="cd_copy_answer">Копіювати відповідь</string>
     <string name="cd_download_file">Завантажити файл</string>
     <string name="cd_cancel_download">Скасувати завантаження</string>
+
+    <!-- Catalog and downloads -->
+    <string name="filter_photos">Фото й текст</string>
+    <string name="filter_speech">Мовлення</string>
+    <string name="details_size_with_projector">%1$s + %2$s для фото або аудіо</string>
+    <string name="details_projector_missing">Встановлено без підтримки фото й аудіо. Натисніть кнопку, щоб додати її.</string>
+
+    <!-- Attachments -->
+    <string name="cd_attach">Додати фото або запис</string>
+    <string name="attach_photo">Фото з галереї</string>
+    <string name="attach_camera">Зробити фото</string>
+    <string name="attach_audio">Аудіофайл</string>
+    <string name="attachment_photo">Фото</string>
+    <string name="attachment_importing">Готую файл…</string>
+    <string name="attachment_photo_hint">Запитайте про фото або надішліть так, щоб отримати текст із нього</string>
+    <string name="attachment_audio_hint">Запис, %1$s. Надішліть так, щоб отримати розшифровку</string>
+    <string name="cd_remove_attachment">Прибрати вкладення</string>
+    <string name="chat_stage_looking">Дивлюся на фото…</string>
+    <string name="chat_stage_listening">Слухаю запис…</string>
+    <string name="media_unreadable">Не вдалося відкрити цей файл. Можливо, він пошкоджений або має непідтримуваний формат.</string>
+    <string name="media_too_long">Запис задовгий. Обмеження — %1$d хв, тож розділіть його на частини.</string>
+    <string name="media_no_app">На пристрої немає застосунку для цього</string>
+    <string name="media_unsupported_title">Модель не може відкрити цей файл</string>
+    <string name="turn_error_media_unsupported">Поточна модель не розуміє таких файлів. Завантажте ту, що працює з фото або мовленням.</string>
+    <string name="turn_error_context_full">Повідомлення не вміщується в пам\'ять моделі. Скоротіть його або почніть новий чат.</string>
+    <string name="turn_error_photo_required">Ця модель лише читає текст із фото. Додайте фото або оберіть іншу модель.</string>
+    <string name="turn_error_recording_required">Ця модель лише перетворює мовлення на текст. Додайте запис або натисніть мікрофон.</string>
+
+    <!-- Speech -->
+    <string name="cd_speak">Говорити</string>
+    <string name="cd_finish_recording">Завершити запис</string>
+    <string name="cd_read_aloud">Прочитати вголос</string>
+    <string name="cd_stop_reading">Зупинити читання</string>
+    <string name="action_voice_conversation">Голосова розмова</string>
+    <string name="voice_listening">Слухаю…</string>
+    <string name="voice_listening_hint">Говоріть, а потім зробіть паузу. Або торкніться тут, коли закінчите.</string>
+    <string name="voice_thinking">Думаю…</string>
+    <string name="voice_thinking_hint">Відповідь буде озвучено</string>
+    <string name="voice_speaking">Відповідаю…</string>
+    <string name="voice_speaking_hint">Торкніться тут, щоб перебити</string>
+    <string name="voice_paused">Пауза</string>
+    <string name="voice_paused_hint">Торкніться тут, щоб говорити</string>
+    <string name="voice_end">Завершити</string>
+    <string name="voice_nothing_heard">Нічого не почуто. Спробуйте ще раз.</string>
+    <string name="voice_failed">Не вдалося розпізнати мовлення. Спробуйте ще раз.</string>
+    <string name="voice_permission_denied">Щоб говорити, дозвольте доступ до мікрофона в налаштуваннях застосунку</string>
+    <string name="voice_language_unsupported">Розпізнавання мовлення на телефоні не знає вашої мови. Завантажте модель для мовлення з каталогу.</string>
+    <string name="voice_needs_chat_model">Ця модель лише розпізнає текст або мовлення. Для розмови оберіть чат-модель.</string>
+    <string name="voice_system_title">Використати розпізнавання мовлення телефона?</string>
+    <string name="voice_system_message">Ця модель не чує, тому ваші слова перетворить на текст служба мовлення телефона. Залежно від телефона, вона може надсилати аудіо в інтернет. Щоб усе лишалося на пристрої, завантажте модель для мовлення.</string>
+    <string name="voice_system_accept">Використати</string>
+    <string name="voice_unavailable_title">Розпізнавання мовлення недоступне</string>
+    <string name="voice_unavailable_message">Поточна модель не чує, а власного розпізнавання мовлення на цьому пристрої немає. Завантажте модель для мовлення з каталогу.</string>
+    <string name="voice_no_engine">На цьому пристрої немає синтезатора мовлення. Встановіть його з магазину застосунків.</string>
+    <string name="voice_no_language">Немає голосу для цієї мови: %1$s. Додайте його в налаштуваннях синтезу мовлення пристрою.</string>
 </resources>

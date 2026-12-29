@@ -114,13 +114,70 @@
                     android:visibility="gone"
                     tools:visibility="visible" />
 
+                <!-- What the next message will carry besides text. -->
                 <LinearLayout
+                    android:id="@+id/attachmentPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="10dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imageAttachment"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="?attr/colorSurfaceContainerHighest"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+                        tools:src="@drawable/ic_photo" />
+
+                    <TextView
+                        android:id="@+id/textAttachment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="@string/attachment_photo_hint" />
+
+                    <ImageButton
+                        android:id="@+id/buttonRemoveAttachment"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_remove_attachment"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_close"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/inputRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="bottom"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="10dp">
+                    android:paddingStart="4dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
+
+                    <ImageButton
+                        android:id="@+id/buttonAttach"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_attach"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_attach"
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/inputLayoutPrompt"
@@ -145,6 +202,18 @@
                             android:maxLines="5" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <ImageButton
+                        android:id="@+id/buttonMic"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_speak"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_mic"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/buttonSend"
                         android:layout_width="wrap_content"
@@ -155,6 +224,63 @@
                         app:srcCompat="@drawable/ic_send"
                         app:tint="?attr/colorOnPrimaryContainer" />
                 </LinearLayout>
+
+                <!-- Shown instead of the message box while the microphone is on. -->
+                <LinearLayout
+                    android:id="@+id/recordingRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="4dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp"
+                    android:visibility="gone">
+
+                    <ImageButton
+                        android:id="@+id/buttonCancelRecording"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/common_cancel"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_close"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_mic"
+                        app:tint="?attr/colorError" />
+
+                    <TextView
+                        android:id="@+id/textRecording"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:maxLines="4"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        tools:text="0:07" />
+
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/buttonFinishRecording"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/cd_finish_recording"
+                        app:elevation="0dp"
+                        app:srcCompat="@drawable/ic_check_circle"
+                        app:tint="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/voicePanel"
+                    layout="@layout/view_voice_panel"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

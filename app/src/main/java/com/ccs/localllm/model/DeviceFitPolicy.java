@@ -30,6 +30,9 @@ public final class DeviceFitPolicy {
     /** Compute graph, sampler and app heap, independent of the context length. */
     private static final long BASE_RUNTIME_BYTES = 250L * 1024 * 1024;
 
+    /** Compute graph of an image or audio encoder while it works on one slice. */
+    private static final long ENCODER_RUNTIME_BYTES = 200L * 1024 * 1024;
+
     /**
      * KV cache per token of context, averaged over the small models phones actually run.
      * Layer count and grouped-query width vary, but their product lands close to this for
@@ -98,8 +101,13 @@ public final class DeviceFitPolicy {
         return fileSizeBytes + STORAGE_RESERVE_BYTES <= profile.freeStorageBytes();
     }
 
-    public boolean fits(ModelFile file) {
-        return fitsInMemory(file.sizeBytes()) && fitsOnDisk(file.sizeBytes());
+    /** @param projector the encoder loaded next to the weights, or {@code null}. */
+    public boolean fits(ModelFile file, ModelFile projector) {
+        if (projector == null) {
+            return fitsInMemory(file.sizeBytes()) && fitsOnDisk(file.sizeBytes());
+        }
+        long size = file.sizeBytes() + projector.sizeBytes();
+        return fitsInMemory(size + ENCODER_RUNTIME_BYTES) && fitsOnDisk(size);
     }
 
     /**

@@ -75,11 +75,18 @@ final class ModelFileAdapter extends RecyclerView.Adapter<ModelFileAdapter.Model
 
         void bind(ModelFileRow row, Listener listener) {
             binding.textFileName.setText(row.file().fileName());
-            binding.textFileSize.setText(ByteSizes.format(row.file().sizeBytes()));
+            binding.textFileSize.setText(size(row));
             bindWarning(row);
             bindQuantization(row);
             bindStatus(row);
             binding.buttonAction.setOnClickListener(view -> listener.onFileActionRequested(row));
+        }
+
+        private String size(ModelFileRow row) {
+            String weights = ByteSizes.format(row.file().sizeBytes());
+            return row.projector() == null ? weights : context().getString(
+                    R.string.details_size_with_projector, weights,
+                    ByteSizes.format(row.projector().sizeBytes()));
         }
 
         /** Size is the harder limit, so it wins when a file is both oversized and unquantised. */
@@ -109,6 +116,11 @@ final class ModelFileAdapter extends RecyclerView.Adapter<ModelFileAdapter.Model
                     break;
                 case DOWNLOADING:
                     showDownloading(row.progress());
+                    break;
+                case PROJECTOR_MISSING:
+                    showAvailable();
+                    binding.textStatus.setVisibility(View.VISIBLE);
+                    binding.textStatus.setText(R.string.details_projector_missing);
                     break;
                 default:
                     showAvailable();

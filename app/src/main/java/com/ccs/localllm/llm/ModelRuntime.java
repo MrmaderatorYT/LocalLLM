@@ -5,6 +5,9 @@ import com.ccs.localllm.llm.prompt.ReasoningSupport;
 import com.ccs.localllm.model.ChatSession;
 import com.ccs.localllm.model.InstalledModel;
 
+import java.io.File;
+import java.util.Objects;
+
 /**
  * Tracks which model is live and which conversation its context currently holds.
  *
@@ -37,13 +40,19 @@ public final class ModelRuntime {
     }
 
     public void activate(InstalledModel model) throws EngineException {
-        if (isActive(model.fileName()) && engine.isLoaded()) {
+        if (isActive(model.fileName()) && engine.isLoaded()
+                && Objects.equals(activeModel.projector(), model.projector())) {
             return;
         }
         activeModel = null;
         primedSessionId = ChatSession.NO_ID;
-        engine.load(model.file());
+        engine.load(model.file(), model.projector());
         activeModel = model;
+    }
+
+    /** Which attachments the loaded model takes; never null. */
+    public MediaSupport mediaSupport() {
+        return engine.mediaSupport();
     }
 
     public int contextTokens() {
@@ -76,8 +85,15 @@ public final class ModelRuntime {
         primedSessionId = sessionId;
     }
 
-    public void generate(String userPrompt, int maxTokens, TokenSink sink) throws EngineException {
-        engine.generate(userPrompt, maxTokens, sink);
+    /** @param media a photo or recording that belongs to the turn, or {@code null}. */
+    public void generate(String userPrompt, File media, int maxTokens, TokenSink sink)
+            throws EngineException {
+        engine.generate(userPrompt, media, maxTokens, sink);
+    }
+
+    /** Callable from any thread, unlike the rest: stops whatever the engine is busy with. */
+    public void setInterrupted(boolean interrupted) {
+        engine.setInterrupted(interrupted);
     }
 
     /** Forces the next turn to re-prime, e.g. after the formatting style changed. */

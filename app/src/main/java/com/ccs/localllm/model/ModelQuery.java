@@ -7,10 +7,12 @@ public final class ModelQuery {
 
     private final String text;
     private final boolean uncensoredOnly;
+    private final MediaFilter media;
 
-    public ModelQuery(String text, boolean uncensoredOnly) {
+    public ModelQuery(String text, boolean uncensoredOnly, MediaFilter media) {
         this.text = Texts.orEmpty(text).trim();
         this.uncensoredOnly = uncensoredOnly;
+        this.media = media;
     }
 
     public String text() {
@@ -20,6 +22,10 @@ public final class ModelQuery {
     /** Restricts results to models published without refusal training. */
     public boolean uncensoredOnly() {
         return uncensoredOnly;
+    }
+
+    public MediaFilter media() {
+        return media;
     }
 
     public boolean hasText() {

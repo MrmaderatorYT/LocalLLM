@@ -1,15 +1,21 @@
 #include <android/log.h>
 #include <jni.h>
+#include <algorithm>
+#include <atomic>
 #include <iomanip>
 #include <cmath>
 #include <string>
 #include <unistd.h>
+#include <cstdlib>
+#include <cstring>
 #include <sampling.h>
 
 #include "logging.h"
 #include "chat.h"
 #include "common.h"
 #include "llama.h"
+#include "mtmd.h"
+#include "mtmd-helper.h"
 
 template<class T>
 static std::string join(const std::vector<T> &values, const std::string &delim) {
@@ -39,11 +45,29 @@ static llama_batch                        g_batch;
 static common_chat_templates_ptr          g_chat_templates;
 static common_sampler                   * g_sampler;
 
+/** Image and audio encoder of a multimodal model; empty for a text-only one. */
+static mtmd::context_ptr                  g_media;
+
+/** Raised from another thread to abandon the prompt or image being processed. */
+static std::atomic<bool>                  g_interrupted{false};
+
+/** Result codes shared with InferenceEngineImpl. */
+constexpr int   RESULT_OK               = 0;
+constexpr int   RESULT_DECODE_FAILED    = 2;
+constexpr int   RESULT_CONTEXT_FULL     = 3;
+constexpr int   RESULT_MEDIA_UNREADABLE = 4;
+constexpr int   RESULT_MEDIA_UNSUPPORTED = 5;
+
+/** Bits returned by mediaSupport(). */
+constexpr int   MEDIA_VISION            = 1;
+constexpr int   MEDIA_AUDIO             = 2;
+
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_arm_aichat_internal_InferenceEngineImpl_init(JNIEnv *env, jobject /*unused*/, jstring nativeLibDir) {
     // Set llama log handler to Android
     llama_log_set(aichat_android_log_callback, nullptr);
+    mtmd_helper_log_set(aichat_android_log_callback, nullptr);
 
     // Loading all CPU backend variants
     const auto *path_to_backend = env->GetStringUTFChars(nativeLibDir, 0);
@@ -73,6 +97,12 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_load(JNIEnv *env, jobject, jstr
     return 0;
 }
 
+static int worker_threads() {
+    return std::max(N_THREADS_MIN, std::min(N_THREADS_MAX,
+                                            (int) sysconf(_SC_NPROCESSORS_ONLN) -
+                                            N_THREADS_HEADROOM));
+}
+
 static llama_context *init_context(llama_model *model, const int n_ctx = DEFAULT_CONTEXT_SIZE) {
     if (!model) {
         LOGe("%s: model cannot be null", __func__);
@@ -80,9 +110,7 @@ static llama_context *init_context(llama_model *model, const int n_ctx = DEFAULT
     }
 
     // Multi-threading setup
-    const int n_threads = std::max(N_THREADS_MIN, std::min(N_THREADS_MAX,
-                                                     (int) sysconf(_SC_NPROCESSORS_ONLN) -
-                                                     N_THREADS_HEADROOM));
+    const int n_threads = worker_threads();
     LOGi("%s: Using %d threads", __func__, n_threads);
 
     // Context parameters setup
@@ -97,6 +125,7 @@ static llama_context *init_context(llama_model *model, const int n_ctx = DEFAULT
     ctx_params.n_ubatch = BATCH_SIZE;
     ctx_params.n_threads = n_threads;
     ctx_params.n_threads_batch = n_threads;
+    ctx_params.abort_callback = [](void *) { return g_interrupted.load(); };
     auto *context = llama_init_from_model(g_model, ctx_params);
     if (context == nullptr) {
         LOGe("%s: llama_new_context_with_model() returned null)", __func__);
@@ -131,20 +160,132 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_setTemperature(JNIEnv * /*env*/
     g_sampler = new_sampler(g_sampler_temp);
 }
 
+static int model_meta_int(const char *suffix, const int fallback) {
+    char arch[64];
+    if (llama_model_meta_val_str(g_model, "general.architecture", arch, sizeof(arch)) < 0) {
+        return fallback;
+    }
+    char value[32];
+    const std::string key = std::string(arch) + suffix;
+    if (llama_model_meta_val_str(g_model, key.c_str(), value, sizeof(value)) < 0) {
+        return fallback;
+    }
+    const int parsed = atoi(value);
+    return parsed > 0 ? parsed : fallback;
+}
+
+/**
+ * Context for a multimodal model. One photo takes several hundred tokens, so the size chosen
+ * for text chats is too tight. That size assumes ASSUMED_KV_BYTES per token, while the small
+ * models used for photos and speech usually need far less, so the same memory is spent on a
+ * longer context instead.
+ */
+static int media_context_size(const int text_n_ctx) {
+    constexpr int64_t ASSUMED_KV_BYTES = 120 * 1024; // DeviceFitPolicy.KV_BYTES_PER_TOKEN
+    constexpr int     MIN_MEDIA_CTX    = 2048;
+    constexpr int     CTX_STEP         = 256;
+
+    const int n_head   = std::max(1, llama_model_n_head(g_model));
+    const int head_dim = model_meta_int(".attention.key_length", llama_model_n_embd(g_model) / n_head);
+    // Keys and values, two bytes each, for every layer.
+    const int64_t kv_bytes = std::max<int64_t>(1, (int64_t) llama_model_n_layer(g_model)
+                                                  * llama_model_n_head_kv(g_model) * head_dim * 4);
+
+    int64_t n_ctx = ASSUMED_KV_BYTES * text_n_ctx / kv_bytes / CTX_STEP * CTX_STEP;
+    n_ctx = std::min<int64_t>(n_ctx, std::min(DEFAULT_CONTEXT_SIZE, llama_model_n_ctx_train(g_model)));
+    n_ctx = std::max<int64_t>(n_ctx, std::max(MIN_MEDIA_CTX, text_n_ctx));
+    LOGi("%s: %d tokens (%d KB of KV cache each)", __func__, (int) n_ctx, (int) (kv_bytes / 1024));
+    return (int) n_ctx;
+}
+
+/**
+ * Lets the user stop the encoder, which has no abort callback of its own. The scheduler asks
+ * where to pause ({@code ask}) and then whether to go on; pausing after the heavy operations
+ * costs nothing noticeable. The unfinished result is thrown away by the decoder's own check.
+ */
+static bool continue_encoding(ggml_tensor *node, const bool ask, void * /*user_data*/) {
+    if (ask) {
+        return node->op == GGML_OP_MUL_MAT || node->op == GGML_OP_FLASH_ATTN_EXT;
+    }
+    return !g_interrupted.load();
+}
+
+/** Failing here is not fatal: the model still answers text, it just cannot see or hear. */
+static void init_media(const char *projector_path) {
+    mtmd_context_params params = mtmd_context_params_default();
+    params.use_gpu       = false;
+    params.print_timings = false;
+    params.n_threads     = worker_threads();
+    params.warmup        = false;
+    params.cb_eval       = continue_encoding;
+
+    // Encoding time grows with the square of the image's token count. At this limit a printed
+    // page is still read without mistakes, while twice as many tokens take a mid-range tablet
+    // minutes. Gemma sets its own lower limit, which must not be raised: it decodes an image
+    // in one piece.
+    constexpr int IMAGE_MAX_TOKENS = 512;
+    char arch[64] = "";
+    llama_model_meta_val_str(g_model, "general.architecture", arch, sizeof(arch));
+    if (strncmp(arch, "gemma", 5) != 0) {
+        params.image_max_tokens = IMAGE_MAX_TOKENS;
+    }
+
+    g_media.reset(mtmd_init_from_file(projector_path, g_model, params));
+    if (!g_media) {
+        LOGw("%s: Cannot load the projector %s", __func__, projector_path);
+    }
+}
+
+/** @param jprojector_path the model's mmproj file, or an empty string for a text-only model. */
 extern "C"
 JNIEXPORT jint JNICALL
-Java_com_arm_aichat_internal_InferenceEngineImpl_prepare(JNIEnv * /*env*/, jobject /*unused*/,
-                                                         jint n_ctx) {
+Java_com_arm_aichat_internal_InferenceEngineImpl_prepare(JNIEnv *env, jobject /*unused*/,
+                                                         jint n_ctx, jstring jprojector_path) {
     // The KV cache scales linearly with the context, and on a 4 GB phone the default 8192
     // costs close to a gigabyte on its own — more than the weights of a small quantised
     // model. The caller sizes it from the device; 0 keeps the built-in default.
-    auto *context = init_context(g_model, n_ctx > 0 ? n_ctx : DEFAULT_CONTEXT_SIZE);
-    if (!context) { return 1; }
+    int context_size = n_ctx > 0 ? n_ctx : DEFAULT_CONTEXT_SIZE;
+
+    const auto *projector_path = env->GetStringUTFChars(jprojector_path, nullptr);
+    if (projector_path != nullptr && projector_path[0] != '\0') {
+        init_media(projector_path);
+        if (g_media) { context_size = media_context_size(context_size); }
+    }
+    env->ReleaseStringUTFChars(jprojector_path, projector_path);
+
+    auto *context = init_context(g_model, context_size);
+    if (!context) {
+        g_media.reset();
+        return 1;
+    }
     g_context = context;
     g_batch = llama_batch_init(BATCH_SIZE, 0, 1);
     g_chat_templates = common_chat_templates_init(g_model, "");
     g_sampler = new_sampler(g_sampler_temp);
     return 0;
+}
+
+/** Tokens of context actually allocated, which may differ from what prepare() was asked for. */
+extern "C"
+JNIEXPORT jint JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_contextSize(JNIEnv * /*env*/, jobject /*unused*/) {
+    return g_context ? (jint) llama_n_ctx(g_context) : 0;
+}
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_mediaSupport(JNIEnv * /*env*/, jobject /*unused*/) {
+    if (!g_media) { return 0; }
+    return (mtmd_support_vision(g_media.get()) ? MEDIA_VISION : 0)
+           | (mtmd_support_audio(g_media.get()) ? MEDIA_AUDIO : 0);
+}
+
+/** Safe to call from any thread while another one is busy in here. */
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_setInterrupted(JNIEnv * /*env*/, jobject /*unused*/,
+                                                                jboolean interrupted) {
+    g_interrupted.store(interrupted == JNI_TRUE);
 }
 
 static std::string get_backend() {
@@ -284,11 +425,15 @@ constexpr const char *ROLE_ASSISTANT    = "assistant";
 static std::vector<common_chat_msg> chat_msgs;
 static llama_pos system_prompt_position;
 static llama_pos current_position;
+/** Context cells taken. Equals [current_position] except for models with M-RoPE, where an image
+ *  occupies more cells than positions. */
+static int       used_cells;
 
 static void reset_long_term_states(const bool clear_kv_cache = true) {
     chat_msgs.clear();
     system_prompt_position = 0;
     current_position = 0;
+    used_cells = 0;
 
     if (clear_kv_cache)
         llama_memory_clear(llama_get_memory(g_context), false);
@@ -308,7 +453,27 @@ static void shift_context() {
     llama_memory_seq_rm(llama_get_memory(g_context), 0, system_prompt_position, system_prompt_position + n_discard);
     llama_memory_seq_add(llama_get_memory(g_context), 0, system_prompt_position + n_discard, current_position, -n_discard);
     current_position -= n_discard;
+    used_cells -= n_discard;
     LOGi("%s: Context shifting done! Current position: %d", __func__, current_position);
+}
+
+/**
+ * Makes sure [n_tokens] more fit, discarding old turns when the model allows it.
+ *
+ * A multimodal conversation is never shifted: the discarded half would usually be the photo or
+ * the recording itself, and the model would go on inventing the rest of the text.
+ */
+static bool make_room(const int n_tokens) {
+    const int limit = (int) llama_n_ctx(g_context) - OVERFLOW_HEADROOM;
+    while (used_cells + n_tokens > limit) {
+        const bool can_shift = !g_media && llama_memory_can_shift(llama_get_memory(g_context));
+        if (!can_shift || (current_position - system_prompt_position) / 2 <= 0) {
+            LOGw("%s: No room for %d tokens: %d of %d taken", __func__, n_tokens, used_cells, limit);
+            return false;
+        }
+        shift_context();
+    }
+    return true;
 }
 
 /**
@@ -425,41 +590,38 @@ static void reset_short_term_states() {
     assistant_ss.str("");
 }
 
+/** Appends [tokens] to the conversation, advancing the position. */
 static int decode_tokens_in_batches(
         llama_context *context,
         llama_batch &batch,
         const llama_tokens &tokens,
-        const llama_pos start_pos,
         const bool compute_last_logit = false) {
+    if (!make_room((int) tokens.size())) {
+        return RESULT_CONTEXT_FULL;
+    }
     // Process tokens in batches using the global batch
-    LOGd("%s: Decode %d tokens starting at position %d", __func__, (int) tokens.size(), start_pos);
+    LOGd("%s: Decode %d tokens starting at position %d", __func__, (int) tokens.size(), current_position);
     for (int i = 0; i < (int) tokens.size(); i += BATCH_SIZE) {
         const int cur_batch_size = std::min((int) tokens.size() - i, BATCH_SIZE);
         common_batch_clear(batch);
         LOGv("%s: Preparing a batch size of %d starting at: %d", __func__, cur_batch_size, i);
 
-        // Shift context if current batch cannot fit into the context
-        if (start_pos + i + cur_batch_size >= DEFAULT_CONTEXT_SIZE - OVERFLOW_HEADROOM) {
-            LOGw("%s: Current batch won't fit into context! Shifting...", __func__);
-            shift_context();
-        }
-
         // Add tokens to the batch with proper positions
         for (int j = 0; j < cur_batch_size; j++) {
-            const llama_token token_id = tokens[i + j];
-            const llama_pos position = start_pos + i + j;
-            const bool want_logit = compute_last_logit && (i + j == tokens.size() - 1);
-            common_batch_add(batch, token_id, position, {0}, want_logit);
+            const bool want_logit = compute_last_logit && (i + j == (int) tokens.size() - 1);
+            common_batch_add(batch, tokens[i + j], current_position + j, {0}, want_logit);
         }
 
         // Decode this batch
         const int decode_result = llama_decode(context, batch);
         if (decode_result) {
             LOGe("%s: llama_decode failed w/ %d", __func__, decode_result);
-            return 1;
+            return RESULT_DECODE_FAILED;
         }
+        current_position += cur_batch_size;
+        used_cells += cur_batch_size;
     }
-    return 0;
+    return RESULT_OK;
 }
 
 extern "C"
@@ -523,6 +685,11 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_processSystemPrompt(
     // Obtain system prompt from JEnv
     const auto *system_prompt = env->GetStringUTFChars(jsystem_prompt, nullptr);
     LOGd("%s: System prompt received: \n%s", __func__, system_prompt);
+    if (system_prompt == nullptr || system_prompt[0] == '\0') {
+        // Text recognition and transcription models are trained without one.
+        env->ReleaseStringUTFChars(jsystem_prompt, system_prompt);
+        return RESULT_OK;
+    }
     std::string formatted_system_prompt(system_prompt);
 
     // Format system prompt if applicable
@@ -539,23 +706,15 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_processSystemPrompt(
         LOGv("token: `%s`\t -> `%d`", common_token_to_piece(g_context, id).c_str(), id);
     }
 
-    // Handle context overflow
-    const int max_batch_size = DEFAULT_CONTEXT_SIZE - OVERFLOW_HEADROOM;
-    if ((int) system_tokens.size() > max_batch_size) {
-        LOGe("%s: System prompt too long for context! %d tokens, max: %d",
-             __func__, (int) system_tokens.size(), max_batch_size);
-        return 1;
-    }
-
     // Decode system tokens in batches
-    if (decode_tokens_in_batches(g_context, g_batch, system_tokens, current_position)) {
-        LOGe("%s: llama_decode() failed!", __func__);
-        return 2;
+    const int result = decode_tokens_in_batches(g_context, g_batch, system_tokens);
+    if (result != RESULT_OK) {
+        LOGe("%s: Cannot apply the system prompt of %d tokens", __func__, (int) system_tokens.size());
+        return result;
     }
 
-    // Update position
-    system_prompt_position = current_position = (int) system_tokens.size();
-    return 0;
+    system_prompt_position = current_position;
+    return RESULT_OK;
 }
 
 extern "C"
@@ -581,32 +740,110 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_processUserPrompt(
     }
     env->ReleaseStringUTFChars(juser_prompt, user_prompt);
 
-    // Decode formatted user prompts. Unlike the system prompt this is not the start of the
-    // sequence, so no BOS is added — one in the middle of a conversation confuses the model.
-    auto user_tokens = common_tokenize(g_context, formatted_user_prompt, false, has_chat_template);
+    // Decode formatted user prompts. A BOS belongs only at the very start of the sequence, which
+    // this is when there was no system prompt; one in the middle confuses the model.
+    auto user_tokens = common_tokenize(g_context, formatted_user_prompt, current_position == 0,
+                                       has_chat_template);
     for (auto id: user_tokens) {
         LOGv("token: `%s`\t -> `%d`", common_token_to_piece(g_context, id).c_str(), id);
     }
 
-    // Ensure user prompt doesn't exceed the context size by truncating if necessary.
-    const int user_prompt_size = (int) user_tokens.size();
-    const int max_batch_size = DEFAULT_CONTEXT_SIZE - OVERFLOW_HEADROOM;
-    if (user_prompt_size > max_batch_size) {
-        const int skipped_tokens = user_prompt_size - max_batch_size;
-        user_tokens.resize(max_batch_size);
-        LOGw("%s: User prompt too long! Skipped %d tokens!", __func__, skipped_tokens);
+    const int result = decode_tokens_in_batches(g_context, g_batch, user_tokens, true);
+    if (result != RESULT_OK) {
+        LOGe("%s: Cannot apply the prompt of %d tokens", __func__, (int) user_tokens.size());
+        return result;
     }
 
-    // Decode user tokens in batches
-    if (decode_tokens_in_batches(g_context, g_batch, user_tokens, current_position, true)) {
-        LOGe("%s: llama_decode() failed!", __func__);
-        return 2;
+    stop_generation_position = current_position + n_predict;
+    return RESULT_OK;
+}
+
+/** Drops the placeholder mtmd looks for, so typed text cannot pose as an attachment. */
+static std::string without_marker(std::string text, const std::string &marker) {
+    for (size_t at = text.find(marker); at != std::string::npos; at = text.find(marker)) {
+        text.erase(at, marker.size());
+    }
+    return text;
+}
+
+/**
+ * Feeds a user turn made of one image (JPEG, PNG) or recording (WAV) and optional text.
+ *
+ * The file goes before the text, the order the models are trained on. It is encoded in slices,
+ * and an interrupt is honoured between them because a slice takes seconds on a phone.
+ */
+extern "C"
+JNIEXPORT jint JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_processMediaPrompt(
+        JNIEnv *env,
+        jobject /*unused*/,
+        jstring juser_prompt,
+        jstring jmedia_path,
+        jint n_predict
+) {
+    reset_short_term_states();
+    if (!g_media) {
+        return RESULT_MEDIA_UNSUPPORTED;
     }
 
-    // Update position
-    current_position += user_prompt_size;
-    stop_generation_position = current_position + user_prompt_size + n_predict;
-    return 0;
+    const auto *media_path = env->GetStringUTFChars(jmedia_path, nullptr);
+    mtmd::bitmap media(mtmd_helper_bitmap_init_from_file(g_media.get(), media_path, false).bitmap);
+    env->ReleaseStringUTFChars(jmedia_path, media_path);
+    if (!media.ptr) {
+        return RESULT_MEDIA_UNREADABLE;
+    }
+    if (mtmd_bitmap_is_audio(media.ptr.get()) ? !mtmd_support_audio(g_media.get())
+                                              : !mtmd_support_vision(g_media.get())) {
+        return RESULT_MEDIA_UNSUPPORTED;
+    }
+
+    const std::string marker = mtmd_get_marker(g_media.get());
+    const auto *user_prompt = env->GetStringUTFChars(juser_prompt, nullptr);
+    std::string content = marker + without_marker(user_prompt, marker);
+    env->ReleaseStringUTFChars(juser_prompt, user_prompt);
+    if (common_chat_templates_was_explicit(g_chat_templates.get())) {
+        content = chat_add_and_format(ROLE_USER, content);
+    }
+
+    mtmd_input_text text;
+    text.text          = content.data();
+    text.text_len      = content.size();
+    text.add_special   = current_position == 0;
+    text.parse_special = true;
+
+    mtmd::input_chunks chunks(mtmd_input_chunks_init());
+    const mtmd_bitmap *bitmaps[] = {media.ptr.get()};
+    const int32_t tokenized = mtmd_tokenize(g_media.get(), chunks.ptr.get(), &text, bitmaps, 1);
+    if (tokenized != 0) {
+        LOGe("%s: mtmd_tokenize failed w/ %d", __func__, tokenized);
+        return RESULT_MEDIA_UNREADABLE;
+    }
+
+    const int n_tokens = (int) mtmd_helper_get_n_tokens(chunks.ptr.get());
+    LOGi("%s: %d chunks, %d tokens", __func__, (int) chunks.size(), n_tokens);
+    if (!make_room(n_tokens)) {
+        return RESULT_CONTEXT_FULL;
+    }
+
+    for (size_t i = 0; i < chunks.size(); i++) {
+        if (g_interrupted.load()) {
+            return RESULT_DECODE_FAILED;
+        }
+        const auto *chunk = chunks[i];
+        llama_pos new_position = current_position;
+        const int32_t evaluated = mtmd_helper_eval_chunk_single(
+                g_media.get(), g_context, chunk, current_position, 0, BATCH_SIZE,
+                i == chunks.size() - 1, &new_position);
+        if (evaluated != 0) {
+            LOGe("%s: Chunk %d failed w/ %d", __func__, (int) i, evaluated);
+            return RESULT_DECODE_FAILED;
+        }
+        current_position = new_position;
+        used_cells += (int) mtmd_input_chunk_get_n_tokens(chunk);
+    }
+
+    stop_generation_position = current_position + n_predict;
+    return RESULT_OK;
 }
 
 static bool is_valid_utf8(const char *string) {
@@ -649,17 +886,18 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_generateNextToken(
         JNIEnv *env,
         jobject /*unused*/
 ) {
-    // Infinite text generation via context shifting
-    if (current_position >= DEFAULT_CONTEXT_SIZE - OVERFLOW_HEADROOM) {
-        LOGw("%s: Context full! Shifting...", __func__);
-        shift_context();
-    }
-
     // Stop if reaching the marked position
     if (current_position >= stop_generation_position) {
         LOGw("%s: STOP: hitting stop position: %d", __func__, stop_generation_position);
         return nullptr;
     }
+
+    // Shifting moves the stop position along with the conversation
+    const llama_pos position_before = current_position;
+    if (!make_room(1)) {
+        return nullptr;
+    }
+    stop_generation_position -= position_before - current_position;
 
     // Sample next token
     const auto new_token_id = common_sampler_sample(g_sampler, g_context, -1);
@@ -675,6 +913,7 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_generateNextToken(
 
     // Update position
     current_position++;
+    used_cells++;
 
     // Stop if next token is EOG
     if (llama_vocab_is_eog(llama_model_get_vocab(g_model), new_token_id)) {
@@ -715,6 +954,7 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_unload(JNIEnv * /*unused*/, job
     common_sampler_free(g_sampler);
     g_sampler = nullptr;
     g_chat_templates.reset();
+    g_media.reset();
     llama_batch_free(g_batch);
     llama_free(g_context);
     g_context = nullptr;

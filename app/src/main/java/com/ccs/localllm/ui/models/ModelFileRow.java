@@ -9,18 +9,23 @@ final class ModelFileRow {
     enum Status {
         AVAILABLE,
         DOWNLOADING,
-        INSTALLED
+        INSTALLED,
+
+        /** Downloaded by a version that knew nothing of projectors; only that part is missing. */
+        PROJECTOR_MISSING
     }
 
     private final ModelFile file;
+    private final ModelFile projector;
     private final String localFileName;
     private final Status status;
     private final DownloadProgress progress;
     private final boolean fitsDevice;
 
-    ModelFileRow(ModelFile file, String localFileName, Status status, DownloadProgress progress,
-                 boolean fitsDevice) {
+    ModelFileRow(ModelFile file, ModelFile projector, String localFileName, Status status,
+                 DownloadProgress progress, boolean fitsDevice) {
         this.file = file;
+        this.projector = projector;
         this.localFileName = localFileName;
         this.status = status;
         this.progress = progress;
@@ -29,6 +34,15 @@ final class ModelFileRow {
 
     ModelFile file() {
         return file;
+    }
+
+    /** Comes along with the weights; {@code null} for a text-only model. */
+    ModelFile projector() {
+        return projector;
+    }
+
+    long totalSizeBytes() {
+        return file.sizeBytes() + (projector == null ? 0 : projector.sizeBytes());
     }
 
     String localFileName() {

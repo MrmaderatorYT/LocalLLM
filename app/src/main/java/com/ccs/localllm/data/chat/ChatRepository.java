@@ -4,6 +4,9 @@ import android.content.ContentValues;
 import android.content.Context;
 
 import com.ccs.localllm.core.Texts;
+import com.ccs.localllm.data.media.AttachmentStore;
+import com.ccs.localllm.model.AssistantAnswer;
+import com.ccs.localllm.model.Attachment;
 import com.ccs.localllm.model.ChatMessage;
 import com.ccs.localllm.model.ChatSession;
 import com.ccs.localllm.model.MessageRole;
@@ -20,11 +23,13 @@ public final class ChatRepository {
 
     private final SessionDao sessions;
     private final MessageDao messages;
+    private final AttachmentStore attachments;
 
-    public ChatRepository(Context context) {
+    public ChatRepository(Context context, AttachmentStore attachments) {
         ChatDatabase database = new ChatDatabase(context.getApplicationContext());
         this.sessions = new SessionDao(database);
-        this.messages = new MessageDao(database);
+        this.messages = new MessageDao(database, attachments);
+        this.attachments = attachments;
     }
 
     public ChatSession createSession(String fallbackTitle, String modelName) {
@@ -47,34 +52,55 @@ public final class ChatRepository {
     }
 
     /**
-     * Appends a message and keeps the session summary in sync: the first user message
-     * also becomes the session title, so the history drawer reads like the conversation.
+     * Appends a message and keeps the session summary in sync: the first message with any
+     * text also becomes the session title, so the history drawer reads like the conversation.
+     * For a lone photo that is the answer, which usually is the text of the photo.
+     *
+     * @param attachment {@code null} for plain text.
      */
-    public ChatMessage appendMessage(long sessionId, MessageRole role, String content) {
-        boolean firstMessage = messages.countBySession(sessionId) == 0;
+    public ChatMessage appendMessage(long sessionId, MessageRole role, String content,
+                                     Attachment attachment) {
+        boolean namesSession = !titleText(role, content).isEmpty() && !hasText(sessionId);
         long now = System.currentTimeMillis();
-        long id = messages.insert(sessionId, role, content, now);
+        long id = messages.insert(sessionId, role, content, attachment, now);
 
         ContentValues summary = new ContentValues();
         summary.put(ChatContract.Sessions.UPDATED_AT, now);
-        if (firstMessage && role == MessageRole.USER) {
-            summary.put(ChatContract.Sessions.TITLE, toTitle(content));
+        if (namesSession) {
+            summary.put(ChatContract.Sessions.TITLE, titleText(role, content));
         }
         sessions.update(sessionId, summary);
 
-        return new ChatMessage(id, sessionId, role, content, now);
+        return new ChatMessage(id, sessionId, role, content, attachment, now);
     }
 
     public void deleteSession(long sessionId) {
+        for (ChatMessage message : messages.selectBySession(sessionId)) {
+            if (message.attachment() != null) {
+                attachments.delete(message.attachment());
+            }
+        }
         sessions.delete(sessionId);
     }
 
-    /** Drops sessions the user opened but never wrote in, so history stays clean. */
+    /** Drops sessions the user opened but never wrote in, and drafts never sent. */
     public void purgeEmptySessions() {
         sessions.deleteEmptySessions();
+        attachments.deleteUnreferenced(messages.attachmentNames());
     }
 
-    private String toTitle(String content) {
-        return Texts.ellipsize(Texts.singleLine(content), TITLE_MAX_LENGTH);
+    private boolean hasText(long sessionId) {
+        for (ChatMessage message : messages.selectBySession(sessionId)) {
+            if (!titleText(message.role(), message.content()).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String titleText(MessageRole role, String content) {
+        String text = role == MessageRole.ASSISTANT
+                ? AssistantAnswer.of(content).answer() : content;
+        return Texts.ellipsize(Texts.singleLine(text), TITLE_MAX_LENGTH);
     }
 }

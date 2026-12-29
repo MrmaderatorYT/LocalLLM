@@ -12,6 +12,10 @@ import com.ccs.localllm.data.download.HttpFileTransfer;
 import com.ccs.localllm.data.download.ModelDownloadManager;
 import com.ccs.localllm.data.net.HttpConnections;
 import com.ccs.localllm.data.net.HttpTextFetcher;
+import com.ccs.localllm.data.media.AttachmentStore;
+import com.ccs.localllm.data.media.AudioImporter;
+import com.ccs.localllm.data.media.ImageImporter;
+import com.ccs.localllm.data.media.VoiceRecorder;
 import com.ccs.localllm.data.settings.AppSettings;
 import com.ccs.localllm.data.storage.ModelStore;
 import com.ccs.localllm.llm.ConversationService;
@@ -39,6 +43,10 @@ public final class ServiceLocator {
     private final AppSettings settings;
     private final ModelStore modelStore;
     private final DeviceProfiler deviceProfiler;
+    private final AttachmentStore attachmentStore;
+    private final ImageImporter imageImporter;
+    private final AudioImporter audioImporter;
+    private final VoiceRecorder voiceRecorder;
     private final ChatRepository chatRepository;
     private final ModelCatalog modelCatalog;
     private final ModelDownloadManager downloadManager;
@@ -52,7 +60,11 @@ public final class ServiceLocator {
         this.settings = new AppSettings(application);
         this.modelStore = new ModelStore(application);
         this.deviceProfiler = new DeviceProfiler(application, modelStore);
-        this.chatRepository = new ChatRepository(application);
+        this.attachmentStore = new AttachmentStore(application);
+        this.imageImporter = new ImageImporter(application.getContentResolver(), attachmentStore);
+        this.audioImporter = new AudioImporter(application.getContentResolver(), attachmentStore);
+        this.voiceRecorder = new VoiceRecorder(executors, attachmentStore);
+        this.chatRepository = new ChatRepository(application, attachmentStore);
         this.modelCatalog = new HuggingFaceCatalog(new HttpTextFetcher(connections));
         this.downloadManager = new ModelDownloadManager(
                 executors, new HttpFileTransfer(connections), modelStore);
@@ -64,6 +76,7 @@ public final class ServiceLocator {
                         // RAM only: this runs on the main thread during application start-up.
                         DeviceFitPolicy.contextTokensFor(deviceProfiler.totalRamBytes()))),
                 new SystemPromptFactory(new ConversationRecap()),
+                attachmentStore.workDirectory(),
                 settings);
     }
 
@@ -103,6 +116,22 @@ public final class ServiceLocator {
 
     public DeviceProfiler deviceProfiler() {
         return deviceProfiler;
+    }
+
+    public AttachmentStore attachmentStore() {
+        return attachmentStore;
+    }
+
+    public ImageImporter imageImporter() {
+        return imageImporter;
+    }
+
+    public AudioImporter audioImporter() {
+        return audioImporter;
+    }
+
+    public VoiceRecorder voiceRecorder() {
+        return voiceRecorder;
     }
 
     public ChatRepository chatRepository() {

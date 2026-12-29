@@ -40,6 +40,7 @@
     <string name="reasoning_applied">Reasoning: %1$s</string>
 
     <string name="chat_generation_stopped">Generation stopped</string>
+    <string name="chat_empty_answer">The model didn\'t answer. Try rephrasing your message.</string>
     <string name="chat_generation_failed">Generation error: %1$s</string>
     <string name="chat_copied">Answer copied</string>
     <string name="chat_no_model_selected">Select a model first</string>
@@ -155,4 +156,59 @@
     <string name="cd_copy_answer">Copy answer</string>
     <string name="cd_download_file">Download file</string>
     <string name="cd_cancel_download">Cancel download</string>
+
+    <!-- Catalog and downloads -->
+    <string name="filter_photos">Photos and text</string>
+    <string name="filter_speech">Speech</string>
+    <string name="details_size_with_projector">%1$s + %2$s for photos or audio</string>
+    <string name="details_projector_missing">Installed without photo and audio support. Tap the button to add it.</string>
+
+    <!-- Attachments -->
+    <string name="cd_attach">Attach a photo or recording</string>
+    <string name="attach_photo">Photo from gallery</string>
+    <string name="attach_camera">Take a photo</string>
+    <string name="attach_audio">Audio file</string>
+    <string name="attachment_photo">Photo</string>
+    <string name="attachment_importing">Preparing the file…</string>
+    <string name="attachment_photo_hint">Ask about the photo, or send it as is to copy its text</string>
+    <string name="attachment_audio_hint">Recording, %1$s. Send it as is to get a transcript</string>
+    <string name="cd_remove_attachment">Remove attachment</string>
+    <string name="chat_stage_looking">Looking at the photo…</string>
+    <string name="chat_stage_listening">Listening to the recording…</string>
+    <string name="media_unreadable">This file can\'t be opened. It may be damaged or in an unsupported format.</string>
+    <string name="media_too_long">The recording is too long. The limit is %1$d minutes, so split it into parts.</string>
+    <string name="media_no_app">There is no app for this on the device</string>
+    <string name="media_unsupported_title">The model can\'t open this file</string>
+    <string name="turn_error_media_unsupported">The current model doesn\'t understand files of this kind. Download one that works with photos or speech.</string>
+    <string name="turn_error_context_full">The message doesn\'t fit in the model\'s memory. Shorten it or start a new chat.</string>
+    <string name="turn_error_photo_required">This model only reads text from photos. Attach a photo or choose another model.</string>
+    <string name="turn_error_recording_required">This model only turns speech into text. Attach a recording or tap the microphone.</string>
+
+    <!-- Speech -->
+    <string name="cd_speak">Speak</string>
+    <string name="cd_finish_recording">Done speaking</string>
+    <string name="cd_read_aloud">Read aloud</string>
+    <string name="cd_stop_reading">Stop reading</string>
+    <string name="action_voice_conversation">Voice conversation</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_listening_hint">Speak, then pause. You can also tap here when you\'re done.</string>
+    <string name="voice_thinking">Thinking…</string>
+    <string name="voice_thinking_hint">The answer will be read aloud</string>
+    <string name="voice_speaking">Answering…</string>
+    <string name="voice_speaking_hint">Tap here to interrupt</string>
+    <string name="voice_paused">Paused</string>
+    <string name="voice_paused_hint">Tap here to speak</string>
+    <string name="voice_end">End</string>
+    <string name="voice_nothing_heard">Nothing was heard. Try again.</string>
+    <string name="voice_failed">Speech recognition failed. Try again.</string>
+    <string name="voice_permission_denied">To speak, allow microphone access in the app settings</string>
+    <string name="voice_language_unsupported">The phone\'s speech recognition doesn\'t know your language. Download a speech model from the catalog.</string>
+    <string name="voice_needs_chat_model">This model only recognizes text or speech. Choose a chat model for a conversation.</string>
+    <string name="voice_system_title">Use the phone\'s speech recognition?</string>
+    <string name="voice_system_message">This model can\'t hear, so the phone\'s own speech service will turn your words into text. Depending on the phone, it may send audio to the internet. To keep everything on the device, download a speech model instead.</string>
+    <string name="voice_system_accept">Use it</string>
+    <string name="voice_unavailable_title">Speech recognition is unavailable</string>
+    <string name="voice_unavailable_message">The current model can\'t hear, and this device has no speech recognition of its own. Download a speech model from the catalog.</string>
+    <string name="voice_no_engine">This device has no text-to-speech engine. Install one from an app store.</string>
+    <string name="voice_no_language">There is no voice for this language: %1$s. Add it in the device\'s text-to-speech settings.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.ccs.localllm.data.catalog.hf;
 
 import com.ccs.localllm.model.GgufNaming;
+import com.ccs.localllm.model.LocalFileNames;
 import com.ccs.localllm.model.ModelFile;
 import com.ccs.localllm.model.RemoteModel;
 
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Translates Hub JSON payloads into domain objects. */
 final class HuggingFaceJsonMapper {
@@ -48,10 +50,26 @@ final class HuggingFaceJsonMapper {
 
     /**
      * Loadable GGUF models only, smallest first, so the cheapest option is the obvious one.
-     * Vision projectors and shards are dropped — see {@link GgufNaming} for why they cannot
-     * be used, and note that they would otherwise head the list because they are small.
+     * Projectors, draft heads and shards are dropped — see {@link GgufNaming} for why they
+     * cannot be used on their own.
      */
     List<ModelFile> toGgufFiles(String json) throws JSONException {
+        List<ModelFile> files = filesMatching(json, GgufNaming::isStandaloneModel);
+        Collections.sort(files, Comparator.comparingLong(ModelFile::sizeBytes));
+        return files;
+    }
+
+    /** The projector to pair with every model of the repository, or {@code null}. */
+    ModelFile toProjector(String json) throws JSONException {
+        List<ModelFile> projectors = filesMatching(json,
+                path -> LocalFileNames.isGguf(path) && GgufNaming.isProjector(path));
+        return projectors.isEmpty() ? null : Collections.min(projectors,
+                Comparator.comparingInt(GgufNaming::projectorRank)
+                        .thenComparingLong(ModelFile::sizeBytes));
+    }
+
+    private static List<ModelFile> filesMatching(String json, Predicate<String> filter)
+            throws JSONException {
         JSONArray array = new JSONArray(json);
         List<ModelFile> files = new ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
@@ -60,11 +78,10 @@ final class HuggingFaceJsonMapper {
                 continue;
             }
             String path = item.optString(FIELD_PATH, "");
-            if (GgufNaming.isStandaloneModel(path)) {
+            if (filter.test(path)) {
                 files.add(new ModelFile(path, item.optLong(FIELD_SIZE, 0L)));
             }
         }
-        Collections.sort(files, Comparator.comparingLong(ModelFile::sizeBytes));
         return files;
     }
 }

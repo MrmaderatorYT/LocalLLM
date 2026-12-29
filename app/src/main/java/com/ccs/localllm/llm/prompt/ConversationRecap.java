@@ -42,13 +42,22 @@ public final class ConversationRecap {
         return recap.toString().trim();
     }
 
+    /** The file itself is not replayed; the answer that followed says what was in it. */
+    private static String attachmentNote(ChatMessage message) {
+        if (message.attachment() == null) {
+            return "";
+        }
+        return message.attachment().isImage() ? "[sent a photo] " : "[sent a recording] ";
+    }
+
     /**
      * The reasoning trace is left out: it is several times longer than the answer it led to
      * and replaying it would spend the recap's budget on a scratchpad the model has no use for.
      */
     private String format(ChatMessage message) {
         boolean fromUser = message.role() == MessageRole.USER;
-        String text = fromUser ? message.content() : AssistantAnswer.of(message.content()).answer();
+        String text = fromUser ? attachmentNote(message) + message.content()
+                : AssistantAnswer.of(message.content()).answer();
         if (Texts.isBlank(text)) {
             return "";
         }

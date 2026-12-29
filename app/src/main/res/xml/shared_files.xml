@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only thing another app gets to see: an empty file for the camera to write into. -->
+<paths>
+    <cache-path
+        name="camera"
+        path="camera/" />
+</paths>

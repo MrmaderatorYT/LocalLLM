@@ -136,7 +136,7 @@ public final class ModelDetailsSheet extends BottomSheetDialogFragment
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.details_oversize_title)
                 .setMessage(getString(R.string.details_oversize_message,
-                        ByteSizes.format(row.file().sizeBytes()),
+                        ByteSizes.format(row.totalSizeBytes()),
                         ByteSizes.format(recommendedMaxBytes)))
                 .setNegativeButton(R.string.common_cancel, null)
                 .setPositiveButton(R.string.details_oversize_confirm,

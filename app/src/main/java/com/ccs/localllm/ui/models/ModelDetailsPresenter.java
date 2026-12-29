@@ -125,6 +125,10 @@ public final class ModelDetailsPresenter implements ModelDownloadManager.Listene
             downloadManager.cancel(row.localFileName());
             return;
         }
+        if (row.status() == ModelFileRow.Status.PROJECTOR_MISSING) {
+            startDownload(row);
+            return;
+        }
         if (!row.fitsDevice() && view != null && fitPolicy != null) {
             view.confirmOversizeDownload(row, fitPolicy.maxRunnableFileBytes());
             return;
@@ -138,12 +142,19 @@ public final class ModelDetailsPresenter implements ModelDownloadManager.Listene
     }
 
     private void startDownload(ModelFileRow row) {
-        downloadManager.enqueue(DownloadRequest.of(model.repositoryId(), row.file(),
-                catalog.downloadUrl(model.repositoryId(), row.file().path())));
+        DownloadRequest request = requestFor(row.file());
+        downloadManager.enqueue(row.projector() == null
+                ? request
+                : request.withProjector(requestFor(row.projector())));
         if (view != null) {
             view.showDownloadStarted();
             view.showRows(buildRows());
         }
+    }
+
+    private DownloadRequest requestFor(ModelFile file) {
+        return DownloadRequest.of(model.repositoryId(), file,
+                catalog.downloadUrl(model.repositoryId(), file.path()));
     }
 
     @Override
@@ -157,6 +168,9 @@ public final class ModelDetailsPresenter implements ModelDownloadManager.Listene
     @Override
     public void onCompleted(String localFileName, InstalledModel installed) {
         installedFileNames.add(localFileName);
+        if (installed.projector() != null) {
+            installedFileNames.add(installed.projector().getName());
+        }
         if (view == null || !belongsToThisModel(localFileName)) {
             return;
         }
@@ -210,16 +224,24 @@ public final class ModelDetailsPresenter implements ModelDownloadManager.Listene
 
     private ModelFileRow toRow(ModelFile file) {
         String localName = localName(file);
+        ModelFile projector = details.projector();
         // Until the profile is measured, assume a fit rather than warn about nothing.
-        boolean fits = fitPolicy == null || fitPolicy.fits(file);
-        if (installedFileNames.contains(localName)) {
-            return new ModelFileRow(file, localName, ModelFileRow.Status.INSTALLED, null, fits);
-        }
+        boolean fits = fitPolicy == null || fitPolicy.fits(file, projector);
         if (downloadManager.isActive(localName)) {
-            return new ModelFileRow(file, localName, ModelFileRow.Status.DOWNLOADING,
+            return new ModelFileRow(file, projector, localName, ModelFileRow.Status.DOWNLOADING,
                     downloadManager.progressOf(localName), fits);
         }
-        return new ModelFileRow(file, localName, ModelFileRow.Status.AVAILABLE, null, fits);
+        return new ModelFileRow(file, projector, localName, storedStatus(localName, projector),
+                null, fits);
+    }
+
+    private ModelFileRow.Status storedStatus(String localName, ModelFile projector) {
+        if (!installedFileNames.contains(localName)) {
+            return ModelFileRow.Status.AVAILABLE;
+        }
+        return projector == null || installedFileNames.contains(localName(projector))
+                ? ModelFileRow.Status.INSTALLED
+                : ModelFileRow.Status.PROJECTOR_MISSING;
     }
 
     private String localName(ModelFile file) {
@@ -230,6 +252,9 @@ public final class ModelDetailsPresenter implements ModelDownloadManager.Listene
         installedFileNames.clear();
         for (InstalledModel installed : store.installed()) {
             installedFileNames.add(installed.fileName());
+            if (installed.projector() != null) {
+                installedFileNames.add(installed.projector().getName());
+            }
         }
     }
 }

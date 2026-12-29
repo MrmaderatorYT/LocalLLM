@@ -31,6 +31,8 @@ final class ChatContract {
         static final String SESSION_ID = "session_id";
         static final String ROLE = "role";
         static final String CONTENT = "content";
+        /** File name inside the attachment store, or NULL. */
+        static final String ATTACHMENT = "attachment";
         static final String CREATED_AT = "created_at";
 
         static final String CREATE = "CREATE TABLE " + TABLE + " ("
@@ -38,9 +40,13 @@ final class ChatContract {
                 + SESSION_ID + " INTEGER NOT NULL, "
                 + ROLE + " TEXT NOT NULL, "
                 + CONTENT + " TEXT NOT NULL, "
+                + ATTACHMENT + " TEXT, "
                 + CREATED_AT + " INTEGER NOT NULL, "
                 + "FOREIGN KEY (" + SESSION_ID + ") REFERENCES "
                 + Sessions.TABLE + "(" + Sessions.ID + ") ON DELETE CASCADE)";
+
+        static final String ADD_ATTACHMENT =
+                "ALTER TABLE " + TABLE + " ADD COLUMN " + ATTACHMENT + " TEXT";
 
         static final String CREATE_INDEX = "CREATE INDEX idx_messages_session ON "
                 + TABLE + "(" + SESSION_ID + ")";

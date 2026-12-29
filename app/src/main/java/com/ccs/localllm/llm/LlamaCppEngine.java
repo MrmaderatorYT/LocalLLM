@@ -26,9 +26,11 @@ public final class LlamaCppEngine implements LlmEngine {
     private final int contextTokens;
     private final ModelFileDiagnostics diagnostics;
 
-    private InferenceEngineImpl nativeEngine;
+    private volatile InferenceEngineImpl nativeEngine;
     private volatile boolean loaded;
     private volatile ReasoningSupport reasoningSupport = ReasoningSupport.NONE;
+    private volatile MediaSupport mediaSupport = MediaSupport.NONE;
+    private volatile int allocatedContextTokens;
 
     public LlamaCppEngine(String nativeLibraryDir, int contextTokens) {
         this(nativeLibraryDir, contextTokens, new ModelFileDiagnostics());
@@ -46,7 +48,7 @@ public final class LlamaCppEngine implements LlmEngine {
     }
 
     @Override
-    public void load(File modelFile) throws EngineException {
+    public void load(File modelFile, File projector) throws EngineException {
         ModelLoadFailure fileProblem = diagnostics.diagnose(modelFile);
         if (fileProblem != null) {
             throw new EngineException(fileProblem, describe(fileProblem, modelFile));
@@ -58,7 +60,7 @@ public final class LlamaCppEngine implements LlmEngine {
                     "llama.cpp refused " + modelFile.getName());
         }
         try {
-            if (engine.prepare(contextTokens) != SUCCESS) {
+            if (engine.prepare(contextTokens, pathOf(projector)) != SUCCESS) {
                 throw new EngineException(ModelLoadFailure.CONTEXT_FAILED,
                         "Cannot create an inference context for " + modelFile.getName());
             }
@@ -67,13 +69,22 @@ public final class LlamaCppEngine implements LlmEngine {
             throw failure;
         }
         loaded = true;
+        allocatedContextTokens = engine.contextSize();
+        int media = engine.mediaSupport();
+        mediaSupport = new MediaSupport((media & InferenceEngineImpl.MEDIA_VISION) != 0,
+                (media & InferenceEngineImpl.MEDIA_AUDIO) != 0);
         // Both calls render the template, so they need the context that prepare() just created.
         reasoningSupport = ReasoningSupport.of(engine.supportsThinkingToggle(), engine.chatTemplate());
     }
 
     @Override
     public int contextTokens() {
-        return contextTokens;
+        return loaded ? allocatedContextTokens : contextTokens;
+    }
+
+    @Override
+    public MediaSupport mediaSupport() {
+        return mediaSupport;
     }
 
     @Override
@@ -94,17 +105,17 @@ public final class LlamaCppEngine implements LlmEngine {
     @Override
     public void resetConversation(String systemPrompt) throws EngineException {
         requireLoaded();
-        if (nativeEngine.processSystemPrompt(systemPrompt) != SUCCESS) {
-            throw new EngineException("Failed to apply the system prompt");
-        }
+        check(nativeEngine.processSystemPrompt(systemPrompt), "Failed to apply the system prompt");
     }
 
     @Override
-    public void generate(String userPrompt, int maxTokens, TokenSink sink) throws EngineException {
+    public void generate(String userPrompt, File media, int maxTokens, TokenSink sink)
+            throws EngineException {
         requireLoaded();
-        if (nativeEngine.processUserPrompt(userPrompt, maxTokens) != SUCCESS) {
-            throw new EngineException("Failed to process the prompt");
-        }
+        int result = media == null
+                ? nativeEngine.processUserPrompt(userPrompt, maxTokens)
+                : nativeEngine.processMediaPrompt(userPrompt, media.getAbsolutePath(), maxTokens);
+        check(result, "Failed to process the prompt");
         while (!sink.isCancelled()) {
             String token = nativeEngine.generateNextToken();
             if (token == null) {
@@ -117,12 +128,21 @@ public final class LlamaCppEngine implements LlmEngine {
     }
 
     @Override
+    public void setInterrupted(boolean interrupted) {
+        InferenceEngineImpl engine = nativeEngine;
+        if (engine != null) {
+            engine.setInterrupted(interrupted);
+        }
+    }
+
+    @Override
     public void release() {
         if (!loaded) {
             return;
         }
         loaded = false;
         reasoningSupport = ReasoningSupport.NONE;
+        mediaSupport = MediaSupport.NONE;
         nativeEngine.unload();
     }
 
@@ -137,6 +157,25 @@ public final class LlamaCppEngine implements LlmEngine {
         if (!loaded) {
             throw new EngineException("No model is loaded");
         }
+    }
+
+    private static void check(int result, String failure) throws EngineException {
+        switch (result) {
+            case InferenceEngineImpl.RESULT_OK:
+                return;
+            case InferenceEngineImpl.RESULT_CONTEXT_FULL:
+                throw new TurnRejectedException(TurnRejectedException.Reason.CONTEXT_FULL);
+            case InferenceEngineImpl.RESULT_MEDIA_UNREADABLE:
+                throw new TurnRejectedException(TurnRejectedException.Reason.MEDIA_UNREADABLE);
+            case InferenceEngineImpl.RESULT_MEDIA_UNSUPPORTED:
+                throw new TurnRejectedException(TurnRejectedException.Reason.MEDIA_UNSUPPORTED);
+            default:
+                throw new EngineException(failure);
+        }
+    }
+
+    private static String pathOf(File projector) {
+        return projector == null ? "" : projector.getAbsolutePath();
     }
 
     private String describe(ModelLoadFailure failure, File modelFile) {

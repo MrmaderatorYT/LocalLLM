@@ -25,7 +25,7 @@ public final class AppExecutors {
     private final Executor main;
 
     public AppExecutors() {
-        this(Executors.newFixedThreadPool(3, new NamedThreadFactory("llm-io")),
+        this(Executors.newFixedThreadPool(6, new NamedThreadFactory("llm-io")),
                 Executors.newSingleThreadExecutor(new NamedThreadFactory("llm-inference")),
                 new HandlerExecutor(new Handler(Looper.getMainLooper())));
     }

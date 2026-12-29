@@ -16,7 +16,7 @@ public class HttpConnections {
     private static final int MAX_REDIRECTS = 5;
     private static final int CONNECT_TIMEOUT_MS = 20_000;
     private static final int READ_TIMEOUT_MS = 30_000;
-    private static final String USER_AGENT = "LocalLLM-Android/1.0 (+llama.cpp)";
+    private static final String USER_AGENT = "LocalLLM-Android/1.1 (+llama.cpp)";
 
     public HttpURLConnection open(String url) throws IOException {
         return open(url, Collections.emptyMap());

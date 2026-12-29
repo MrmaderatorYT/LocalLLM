@@ -13,8 +13,16 @@ public interface LlmEngine {
 
     boolean isLoaded();
 
-    /** Loads weights and creates a fresh inference context, replacing any previous model. */
-    void load(File modelFile) throws EngineException;
+    /**
+     * Loads weights and creates a fresh inference context, replacing any previous model.
+     *
+     * @param projector the model's image and audio encoder, or {@code null}. A projector that
+     *                  does not load leaves the model text-only instead of failing.
+     */
+    void load(File modelFile, File projector) throws EngineException;
+
+    /** Which attachments the loaded model takes; never null. */
+    MediaSupport mediaSupport();
 
     /** Tokens of context the runtime was created with. */
     int contextTokens();
@@ -31,11 +39,24 @@ public interface LlmEngine {
      */
     void setReasoning(ReasoningEffort effort);
 
-    /** Clears the conversation and seeds it with {@code systemPrompt}. */
+    /** Clears the conversation and seeds it with {@code systemPrompt}, which may be empty. */
     void resetConversation(String systemPrompt) throws EngineException;
 
-    /** Feeds a user turn and streams the answer into {@code sink} until it stops. */
-    void generate(String userPrompt, int maxTokens, TokenSink sink) throws EngineException;
+    /**
+     * Feeds a user turn and streams the answer into {@code sink} until it stops.
+     *
+     * @param media a JPEG or WAV file that belongs to the turn, or {@code null}.
+     * @throws TurnRejectedException when the turn does not fit or its file is unusable.
+     */
+    void generate(String userPrompt, File media, int maxTokens, TokenSink sink)
+            throws EngineException;
+
+    /**
+     * Makes a running {@link #resetConversation} or {@link #generate} give up at the next
+     * opportunity. Unlike the other methods this one is meant for another thread; it stays in
+     * effect until called with {@code false}.
+     */
+    void setInterrupted(boolean interrupted);
 
     /** Frees the model and context; safe to call when nothing is loaded. */
     void release();

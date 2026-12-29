@@ -14,6 +14,7 @@
     <string name="chat_answer_truncated">No hay respuesta: el límite de tokens se agotó durante el razonamiento. Acortá el razonamiento en el menú «Razonamiento del modelo» o hacé una pregunta más concreta.</string>
 
     <string name="chat_no_model_selected">Primero seleccioná un modelo</string>
+    <string name="chat_empty_answer">El modelo no respondió. Intentá reformular el mensaje.</string>
 
     <!-- Generation settings -->
     <string name="action_generation_settings">Configuración de generación</string>
@@ -34,4 +35,31 @@
 
     <!-- Installed models sheet -->
     <string name="models_empty">Todavía no descargaste ningún modelo</string>
+
+    <!-- Catalog and downloads -->
+    <string name="details_projector_missing">Instalado sin compatibilidad con fotos y audio. Tocá el botón para agregarla.</string>
+
+    <!-- Attachments -->
+    <string name="attach_camera">Sacar una foto</string>
+    <string name="attachment_photo_hint">Preguntá sobre la foto o enviala tal cual para obtener su texto</string>
+    <string name="attachment_audio_hint">Grabación, %1$s. Enviala tal cual para obtener la transcripción</string>
+    <string name="media_too_long">La grabación es demasiado larga. El límite es de %1$d minutos, así que dividila en partes.</string>
+    <string name="turn_error_media_unsupported">El modelo actual no entiende este tipo de archivos. Descargá uno que funcione con fotos o voz.</string>
+    <string name="turn_error_context_full">El mensaje no entra en la memoria del modelo. Acortalo o empezá un chat nuevo.</string>
+    <string name="turn_error_photo_required">Este modelo solo lee el texto de las fotos. Adjuntá una foto o elegí otro modelo.</string>
+    <string name="turn_error_recording_required">Este modelo solo convierte voz en texto. Adjuntá una grabación o tocá el micrófono.</string>
+
+    <!-- Speech -->
+    <string name="voice_listening_hint">Hablá y después hacé una pausa. También podés tocar acá cuando termines.</string>
+    <string name="voice_speaking_hint">Tocá acá para interrumpir</string>
+    <string name="voice_paused_hint">Tocá acá para hablar</string>
+    <string name="voice_nothing_heard">No se escuchó nada. Intentalo de nuevo.</string>
+    <string name="voice_failed">No se pudo reconocer la voz. Intentalo de nuevo.</string>
+    <string name="voice_permission_denied">Para hablar, permití el acceso al micrófono en los ajustes de la aplicación</string>
+    <string name="voice_language_unsupported">El reconocimiento de voz del teléfono no conoce tu idioma. Descargá un modelo de voz del catálogo.</string>
+    <string name="voice_needs_chat_model">Este modelo solo reconoce texto o voz. Elegí un modelo de chat para conversar.</string>
+    <string name="voice_system_message">Este modelo no puede escuchar, así que el servicio de voz del teléfono va a convertir tus palabras en texto. Según el teléfono, puede enviar el audio a internet. Para que todo quede en el dispositivo, descargá un modelo de voz.</string>
+    <string name="voice_unavailable_message">El modelo actual no puede escuchar y este dispositivo no tiene reconocimiento de voz propio. Descargá un modelo de voz del catálogo.</string>
+    <string name="voice_no_engine">Este dispositivo no tiene síntesis de voz. Instalá una desde una tienda de aplicaciones.</string>
+    <string name="voice_no_language">No hay voz para este idioma: %1$s. Agregala en los ajustes de síntesis de voz del dispositivo.</string>
 </resources>

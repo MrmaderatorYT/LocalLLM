@@ -28,6 +28,14 @@ final class HuggingFaceEndpoints {
                 + "&limit=" + limit;
     }
 
+    /** GGUF repositories of one account, most downloaded first. */
+    static String publishedBy(String author, String query, int limit) {
+        return API + "/models?author=" + encode(author)
+                + (query.isEmpty() ? "" : "&search=" + encode(query))
+                + "&filter=gguf&sort=downloads&direction=-1"
+                + "&limit=" + limit;
+    }
+
     /** Flat listing of every file in the repository, including byte sizes. */
     static String tree(String repositoryId) {
         return API + "/models/" + repositoryId + "/tree/" + DEFAULT_REVISION + "?recursive=true";

@@ -7,6 +7,7 @@ import android.widget.TextView;
 import com.ccs.localllm.ui.common.Dimens;
 
 import io.noties.markwon.Markwon;
+import io.noties.markwon.SoftBreakAddsNewLinePlugin;
 import io.noties.markwon.ext.latex.JLatexMathPlugin;
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin;
 import io.noties.markwon.ext.tables.TablePlugin;
@@ -58,6 +59,8 @@ public final class MarkwonRichTextRenderer implements RichTextRenderer {
                 .usePlugin(theme)
                 // The inline parser plugin is what enables `$...$` formulas inside a sentence.
                 .usePlugin(MarkwonInlineParserPlugin.create())
+                // Models mean a line break when they write one, and so does recognised text.
+                .usePlugin(SoftBreakAddsNewLinePlugin.create())
                 .usePlugin(StrikethroughPlugin.create())
                 .usePlugin(TablePlugin.create(context))
                 .usePlugin(TaskListPlugin.create(context))

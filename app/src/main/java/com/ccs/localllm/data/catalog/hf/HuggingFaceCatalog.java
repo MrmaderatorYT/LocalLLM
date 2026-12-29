@@ -3,7 +3,7 @@ package com.ccs.localllm.data.catalog.hf;
 import com.ccs.localllm.data.catalog.ModelCatalog;
 import com.ccs.localllm.data.net.HttpStatusException;
 import com.ccs.localllm.data.net.TextFetcher;
-import com.ccs.localllm.model.ModelFile;
+import com.ccs.localllm.model.MediaFilter;
 import com.ccs.localllm.model.ModelQuery;
 import com.ccs.localllm.model.RemoteModel;
 import com.ccs.localllm.model.RemoteModelDetails;
@@ -23,6 +23,8 @@ public final class HuggingFaceCatalog implements ModelCatalog {
 
     private static final int SEARCH_LIMIT = 40;
     private static final int MERGED_LIMIT = 60;
+    /** Large enough to cover everything the publisher has, so nothing is cut off by rank. */
+    private static final int PUBLISHER_LIMIT = 500;
     private static final String DEFAULT_QUERY = "gguf";
 
     private final TextFetcher fetcher;
@@ -47,20 +49,39 @@ public final class HuggingFaceCatalog implements ModelCatalog {
      */
     @Override
     public List<RemoteModel> search(ModelQuery query) throws IOException {
+        if (query.media() != MediaFilter.ANY) {
+            return searchMediaModels(query);
+        }
         List<RemoteModel> tagged = runSearch(query, true);
         return tagged.isEmpty() ? runSearch(query, false) : tagged;
     }
 
     @Override
     public RemoteModelDetails details(RemoteModel model) throws IOException {
-        List<ModelFile> files = fetchFiles(model.repositoryId());
+        String listing = fetcher.fetch(HuggingFaceEndpoints.tree(model.repositoryId()));
         String description = fetchDescription(model.repositoryId());
-        return new RemoteModelDetails(model, description, files);
+        try {
+            return new RemoteModelDetails(model, description,
+                    mapper.toGgufFiles(listing), mapper.toProjector(listing));
+        } catch (JSONException malformed) {
+            throw new IOException("Unexpected file listing for " + model.repositoryId(), malformed);
+        }
     }
 
     @Override
     public String downloadUrl(String repositoryId, String pathInRepository) {
         return HuggingFaceEndpoints.resolve(repositoryId, pathInRepository);
+    }
+
+    private List<RemoteModel> searchMediaModels(ModelQuery query) throws IOException {
+        List<RemoteModel> matching = new ArrayList<>();
+        for (RemoteModel model : fetchModels(HuggingFaceEndpoints.publishedBy(
+                MediaModelNaming.PUBLISHER, query.text(), PUBLISHER_LIMIT))) {
+            if (MediaModelNaming.matches(model.name(), query.media())) {
+                matching.add(model);
+            }
+        }
+        return matching;
     }
 
     private List<RemoteModel> runSearch(ModelQuery query, boolean ggufOnly) throws IOException {
@@ -92,20 +113,15 @@ public final class HuggingFaceCatalog implements ModelCatalog {
     }
 
     private List<RemoteModel> fetchModels(String query, boolean ggufOnly) throws IOException {
-        String json = fetcher.fetch(HuggingFaceEndpoints.search(query, SEARCH_LIMIT, ggufOnly));
+        return fetchModels(HuggingFaceEndpoints.search(query, SEARCH_LIMIT, ggufOnly));
+    }
+
+    private List<RemoteModel> fetchModels(String url) throws IOException {
+        String json = fetcher.fetch(url);
         try {
             return mapper.toModels(json);
         } catch (JSONException malformed) {
             throw new IOException("Unexpected search response", malformed);
-        }
-    }
-
-    private List<ModelFile> fetchFiles(String repositoryId) throws IOException {
-        String json = fetcher.fetch(HuggingFaceEndpoints.tree(repositoryId));
-        try {
-            return mapper.toGgufFiles(json);
-        } catch (JSONException malformed) {
-            throw new IOException("Unexpected file listing for " + repositoryId, malformed);
         }
     }
 

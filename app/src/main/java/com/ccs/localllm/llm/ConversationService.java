@@ -6,13 +6,17 @@ import com.ccs.localllm.core.Cancellable;
 import com.ccs.localllm.core.CancellationSignal;
 import com.ccs.localllm.data.chat.ChatRepository;
 import com.ccs.localllm.data.settings.AppSettings;
+import com.ccs.localllm.llm.prompt.ModelSpecialty;
 import com.ccs.localllm.llm.prompt.ReasoningEffort;
 import com.ccs.localllm.llm.prompt.ReasoningSupport;
 import com.ccs.localllm.llm.prompt.SystemPromptFactory;
+import com.ccs.localllm.model.Attachment;
 import com.ccs.localllm.model.ChatMessage;
 import com.ccs.localllm.model.InstalledModel;
 import com.ccs.localllm.model.MessageRole;
+import com.ccs.localllm.model.UserTurn;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -40,6 +44,10 @@ public final class ConversationService {
         default void onGenerationStarted() {
         }
 
+        /** The model is looking at the photo or listening to the recording of this turn. */
+        default void onReadingAttachment(Attachment attachment) {
+        }
+
         /** Full answer text produced so far. */
         default void onPartialResponse(String text) {
         }
@@ -51,6 +59,10 @@ public final class ConversationService {
         default void onStopped() {
         }
 
+        /** The model finished without saying anything, for example about a silent recording. */
+        default void onEmptyAnswer() {
+        }
+
         default void onFailed(Throwable error) {
         }
     }
@@ -58,16 +70,17 @@ public final class ConversationService {
     private final AppExecutors executors;
     private final ChatRepository repository;
     private final ModelRuntime runtime;
-    private final SystemPromptFactory promptFactory;
+    private final TurnGenerator generator;
     private final AppSettings settings;
 
+    /** @param workDirectory scratch space for pieces of long recordings. */
     public ConversationService(AppExecutors executors, ChatRepository repository,
                                ModelRuntime runtime, SystemPromptFactory promptFactory,
-                               AppSettings settings) {
+                               File workDirectory, AppSettings settings) {
         this.executors = executors;
         this.repository = repository;
         this.runtime = runtime;
-        this.promptFactory = promptFactory;
+        this.generator = new TurnGenerator(runtime, promptFactory, workDirectory);
         this.settings = settings;
     }
 
@@ -77,6 +90,17 @@ public final class ConversationService {
 
     public InstalledModel activeModel() {
         return runtime.activeModel();
+    }
+
+    /** Which attachments the loaded model takes; never null. */
+    public MediaSupport mediaSupport() {
+        return runtime.mediaSupport();
+    }
+
+    /** What the loaded model was made for. */
+    public ModelSpecialty specialty() {
+        InstalledModel model = runtime.activeModel();
+        return model == null ? ModelSpecialty.CONVERSATION : ModelSpecialty.of(model.fileName());
     }
 
     /** What the loaded model lets the user steer about its thinking; never null. */
@@ -96,7 +120,7 @@ public final class ConversationService {
 
     public void setTemperature(float temperature) {
         settings.setTemperature(temperature);
-        executors.inference().execute(() -> runtime.applyTemperature(temperature));
+        executors.inference().execute(this::applyTemperature);
     }
 
     public void activateModel(InstalledModel model, Callback<InstalledModel> callback) {
@@ -106,12 +130,17 @@ public final class ConversationService {
                 // A fresh native context starts at the template's own defaults.
                 runtime.applyReasoning(
                         runtime.reasoningSupport().resolve(settings.reasoningEffort()));
-                runtime.applyTemperature(settings.temperature());
+                applyTemperature();
                 executors.postToMain(() -> callback.onSuccess(model));
             } catch (Exception error) {
                 executors.postToMain(() -> callback.onError(error));
             }
         });
+    }
+
+    /** Copying text from a photo or a recording leaves no room for creativity. */
+    private void applyTemperature() {
+        runtime.applyTemperature(specialty().isConversational() ? settings.temperature() : 0f);
     }
 
     /** Drops the primed context so the next turn picks up a changed formatting style. */
@@ -123,10 +152,30 @@ public final class ConversationService {
         executors.inference().execute(runtime::release);
     }
 
-    public Cancellable send(long sessionId, String userText, StreamCallback callback) {
+    /**
+     * Whether the loaded model can take this turn, so that a screen can say so before the
+     * message leaves the composer.
+     */
+    public void requireSupported(UserTurn turn) throws TurnRejectedException {
+        generator.requireSupported(turn);
+    }
+
+    public Cancellable send(long sessionId, UserTurn turn, StreamCallback callback) {
         CancellationSignal signal = new CancellationSignal();
-        executors.inference().execute(() -> stream(sessionId, userText, callback, signal));
-        return signal;
+        executors.inference().execute(() -> stream(sessionId, turn, callback, signal));
+        return new Cancellable() {
+            @Override
+            public void cancel() {
+                signal.cancel();
+                // Between tokens the signal is enough; a long prompt or a photo needs a push.
+                runtime.setInterrupted(true);
+            }
+
+            @Override
+            public boolean isCancelled() {
+                return signal.isCancelled();
+            }
+        };
     }
 
     /**
@@ -135,55 +184,59 @@ public final class ConversationService {
      * turn is appended, otherwise the recap would repeat the message that is about to be
      * sent as the prompt.
      */
-    private void stream(long sessionId, String userText, StreamCallback callback,
+    private void stream(long sessionId, UserTurn turn, StreamCallback callback,
                         CancellationSignal signal) {
+        // Cleared before the signal is looked at, so a cancel can never slip in between.
+        runtime.setInterrupted(false);
         try {
-            boolean needsContext = !runtime.isPrimedFor(sessionId);
-            List<ChatMessage> priorTurns = needsContext ? repository.messagesOf(sessionId) : null;
-
-            ChatMessage userMessage = repository.appendMessage(sessionId, MessageRole.USER, userText);
+            generator.requireSupported(turn);
+            List<ChatMessage> priorTurns = repository.messagesOf(sessionId);
+            ChatMessage userMessage = repository.appendMessage(
+                    sessionId, MessageRole.USER, turn.text(), turn.attachment());
             post(() -> callback.onUserMessageStored(userMessage));
 
-            if (needsContext) {
-                post(callback::onPreparingContext);
-                runtime.prime(sessionId, promptFactory.create(settings.responseStyle(), priorTurns));
-            }
-            post(callback::onGenerationStarted);
-
-            String answer = generate(userText, callback, signal).trim();
+            String answer = signal.isCancelled() ? "" : generator.generate(sessionId, turn, priorTurns,
+                    settings.responseStyle(), responseTokens(), relay(callback), signal).trim();
             if (signal.isCancelled()) {
                 // The native context holds an unterminated turn; force a re-prime next time.
                 runtime.invalidateConversation();
             }
             if (answer.isEmpty()) {
-                post(callback::onStopped);
+                post(signal.isCancelled() ? callback::onStopped : callback::onEmptyAnswer);
                 return;
             }
-            ChatMessage reply = repository.appendMessage(sessionId, MessageRole.ASSISTANT, answer);
+            ChatMessage reply = repository.appendMessage(
+                    sessionId, MessageRole.ASSISTANT, answer, null);
             post(() -> callback.onCompleted(reply));
         } catch (Exception error) {
             runtime.invalidateConversation();
-            post(() -> callback.onFailed(error));
+            // An interrupted prompt surfaces as a decoding failure, but it was the user's wish.
+            post(signal.isCancelled() ? callback::onStopped : () -> callback.onFailed(error));
         }
     }
 
-    private String generate(String userText, StreamCallback callback, CancellationSignal signal)
-            throws EngineException {
-        StringBuilder answer = new StringBuilder();
-        runtime.generate(userText, responseTokens(), new TokenSink() {
+    private TurnGenerator.Listener relay(StreamCallback callback) {
+        return new TurnGenerator.Listener() {
             @Override
-            public void onToken(String token) {
-                answer.append(token);
-                String snapshot = answer.toString();
-                post(() -> callback.onPartialResponse(snapshot));
+            public void onPreparingContext() {
+                post(callback::onPreparingContext);
             }
 
             @Override
-            public boolean isCancelled() {
-                return signal.isCancelled();
+            public void onGenerationStarted() {
+                post(callback::onGenerationStarted);
             }
-        });
-        return answer.toString();
+
+            @Override
+            public void onReadingAttachment(Attachment attachment) {
+                post(() -> callback.onReadingAttachment(attachment));
+            }
+
+            @Override
+            public void onPartialResponse(String text) {
+                post(() -> callback.onPartialResponse(text));
+            }
+        };
     }
 
     /**

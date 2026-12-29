@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/attachPhoto"
+        android:icon="@drawable/ic_photo"
+        android:title="@string/attach_photo" />
+
+    <item
+        android:id="@+id/attachCamera"
+        android:icon="@drawable/ic_camera"
+        android:title="@string/attach_camera" />
+
+    <item
+        android:id="@+id/attachAudio"
+        android:icon="@drawable/ic_audio"
+        android:title="@string/attach_audio" />
+
+</menu>

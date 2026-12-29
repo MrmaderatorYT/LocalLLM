@@ -63,7 +63,7 @@ public final class ModelSelectionController {
     /** Loads whichever model the user last used; a no-op when it is already running. */
     public void restoreSelection() {
         InstalledModel running = conversation.activeModel();
-        if (running != null && conversation.isReady()) {
+        if (running != null && conversation.isReady() && !hasNewProjector(running)) {
             notifyReady(running);
             return;
         }
@@ -84,6 +84,11 @@ public final class ModelSelectionController {
                 notifyFailure(error);
             }
         });
+    }
+
+    /** Photo and audio support was downloaded after the model had been loaded without it. */
+    private boolean hasNewProjector(InstalledModel running) {
+        return running.projector() == null && store.projectorFor(running.fileName()) != null;
     }
 
     public void select(InstalledModel model) {

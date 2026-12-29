@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 final class ChatDatabase extends SQLiteOpenHelper {
 
     private static final String NAME = "chat_history.db";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     ChatDatabase(Context context) {
         super(context, NAME, null, VERSION);
@@ -29,6 +29,8 @@ final class ChatDatabase extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase database, int oldVersion, int newVersion) {
-        // First released schema version; nothing to migrate yet.
+        if (oldVersion < 2) {
+            database.execSQL(ChatContract.Messages.ADD_ATTACHMENT);
+        }
     }
 }

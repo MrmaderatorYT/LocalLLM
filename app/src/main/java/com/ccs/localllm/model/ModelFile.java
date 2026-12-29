@@ -1,9 +1,14 @@
 package com.ccs.localllm.model;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** A single downloadable GGUF weight file inside a Hugging Face repository. */
 public final class ModelFile {
+
+    /** Q4, IQ4, TQ1, F16, BF16; the rest of the label follows an underscore. */
+    private static final Pattern QUANTIZATION =
+            Pattern.compile("([IT]?Q|B?F)\\d+", Pattern.CASE_INSENSITIVE);
 
     private final String path;
     private final long sizeBytes;
@@ -70,12 +75,6 @@ public final class ModelFile {
     }
 
     private static boolean isQuantizationToken(String part) {
-        if (part.length() < 2) {
-            return false;
-        }
-        char first = Character.toUpperCase(part.charAt(0));
-        boolean quantPrefix = (first == 'Q' || first == 'F' || first == 'I' || first == 'B')
-                && Character.isDigit(part.charAt(1));
-        return quantPrefix;
+        return QUANTIZATION.matcher(part).matches();
     }
 }

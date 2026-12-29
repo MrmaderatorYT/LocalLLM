@@ -1,7 +1,7 @@
 package com.ccs.localllm.llm;
 
 /** Failure reported by the native inference runtime, with an actionable reason. */
-public final class EngineException extends Exception {
+public class EngineException extends Exception {
 
     private final ModelLoadFailure reason;
 

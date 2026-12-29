@@ -16,6 +16,7 @@ public final class AppSettings {
     private static final String KEY_MAX_TOKENS = "max_response_tokens";
     private static final String KEY_REASONING_EFFORT = "reasoning_effort";
     private static final String KEY_TEMPERATURE = "sampler_temperature";
+    private static final String KEY_SYSTEM_SPEECH = "system_speech_accepted";
 
     /**
      * A thinking model spends this budget on its scratchpad before it answers, so the default
@@ -88,6 +89,15 @@ public final class AppSettings {
         preferences.edit()
                 .putFloat(KEY_TEMPERATURE, clamp(temperature, MIN_TEMPERATURE, MAX_TEMPERATURE))
                 .apply();
+    }
+
+    /** The user agreed to a speech service that may send audio to its maker. */
+    public boolean isSystemSpeechAccepted() {
+        return preferences.getBoolean(KEY_SYSTEM_SPEECH, false);
+    }
+
+    public void acceptSystemSpeech() {
+        preferences.edit().putBoolean(KEY_SYSTEM_SPEECH, true).apply();
     }
 
     /**

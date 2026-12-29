@@ -32,6 +32,16 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <ImageButton
+            android:id="@+id/buttonSpeak"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_read_aloud"
+            android:padding="8dp"
+            android:src="@drawable/ic_volume_up"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <ImageButton
             android:id="@+id/buttonCopy"
             android:layout_width="36dp"
             android:layout_height="36dp"
