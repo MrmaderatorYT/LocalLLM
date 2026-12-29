@@ -1,0 +1,142 @@
+<resources>
+    <!-- Chat -->
+    <string name="chat_title">Lokale KI</string>
+    <string name="chat_input_hint">Nachricht…</string>
+    <string name="chat_empty_title">Starte eine Unterhaltung</string>
+    <string name="chat_empty_subtitle">Das Modell läuft vollständig offline auf deinem Gerät</string>
+    <string name="chat_no_model_title">Kein Modell ausgewählt</string>
+    <string name="chat_no_model_subtitle">Lade ein Modell von Hugging Face herunter, um loszulegen</string>
+    <string name="chat_open_catalog">Katalog öffnen</string>
+    <string name="chat_model_loading">Modell wird in den Speicher geladen…</string>
+    <string name="chat_model_ready">Bereit: %1$s</string>
+    <string name="chat_model_failed_title">Modell konnte nicht geladen werden</string>
+    <string name="chat_stage_queued">In der Warteschlange…</string>
+    <string name="chat_stage_preparing">Kontext wird vorbereitet (das dauert am längsten)…</string>
+    <string name="chat_stage_generating">Antwort wird generiert…</string>
+    <string name="chat_busy">Das Modell arbeitet noch an der vorherigen Anfrage</string>
+
+    <!-- Diagnostics for a model that refuses to load -->
+    <string name="load_error_file_missing">Modelldatei nicht gefunden. Möglicherweise wurde sie gelöscht. Lade das Modell erneut herunter.</string>
+    <string name="load_error_file_empty">Die Modelldatei ist leer. Lösche sie und lade sie erneut herunter.</string>
+    <string name="load_error_lfs_pointer">Statt der Gewichte wurde ein Git-LFS-Platzhalter heruntergeladen. Meist handelt es sich um ein geschütztes (gated) Repository, bei dem du die Lizenz auf der Hugging-Face-Website akzeptieren musst.</string>
+    <string name="load_error_not_gguf">Die Datei ist kein gültiges GGUF. Wahrscheinlich wurde der Download unterbrochen. Lösche sie und versuche es erneut.</string>
+    <string name="load_error_not_standalone">Das ist eine Hilfsdatei (ein mmproj-Bildprojektor oder ein Teil eines aufgeteilten Modells) und kein eigenständiges Modell. Wähle eine normale Gewichtsdatei, zum Beispiel mit dem Suffix Q4_K_M.</string>
+    <string name="load_error_unsupported">llama.cpp konnte dieses Modell nicht öffnen. Wahrscheinlich ist seine Architektur neuer als die integrierte llama.cpp-Version oder der Arbeitsspeicher reicht nicht aus. Versuche ein kleineres Modell.</string>
+    <string name="load_error_context">Die Gewichte wurden geladen, aber der Kontext konnte nicht erstellt werden, weil der Speicher nicht ausreicht. Versuche ein kleineres Modell.</string>
+    <!-- Reasoning trace -->
+    <string name="chat_reasoning">So hat das Modell überlegt</string>
+    <string name="chat_reasoning_active">Das Modell denkt nach…</string>
+    <string name="chat_answer_truncated">Keine Antwort: Das Token-Limit war schon beim Überlegen aufgebraucht. Verkürze die Überlegungen im Menü „Überlegungen des Modells“ oder stelle eine konkretere Frage.</string>
+    <string name="reasoning_title">Überlegungen des Modells</string>
+    <string name="reasoning_off">Ohne Überlegungen (sofortige Antwort)</string>
+    <string name="reasoning_default">Standard des Modells</string>
+    <string name="reasoning_minimal">Minimal</string>
+    <string name="reasoning_low">Kurz</string>
+    <string name="reasoning_medium">Mittel</string>
+    <string name="reasoning_high">Lang</string>
+    <string name="reasoning_max">Maximal</string>
+    <string name="reasoning_applied">Überlegungen: %1$s</string>
+
+    <string name="chat_generation_stopped">Generierung gestoppt</string>
+    <string name="chat_generation_failed">Fehler bei der Generierung: %1$s</string>
+    <string name="chat_copied">Antwort kopiert</string>
+    <string name="chat_no_model_selected">Wähle zuerst ein Modell aus</string>
+
+    <string name="role_assistant">Assistent</string>
+
+    <!-- Toolbar and menu -->
+    <string name="action_new_chat">Neuer Chat</string>
+    <string name="action_installed_models">Meine Modelle</string>
+    <string name="action_catalog">Hugging-Face-Katalog</string>
+    <string name="action_rich_format">Notion-Format (Markdown + LaTeX)</string>
+    <string name="format_rich_enabled">Antworten im Notion-Format aktiviert</string>
+    <string name="format_rich_disabled">Antworten im Notion-Format deaktiviert</string>
+
+    <!-- Generation settings -->
+    <string name="action_generation_settings">Generierungseinstellungen</string>
+    <string name="settings_title">Generierungseinstellungen</string>
+    <string name="settings_subtitle">Gelten sofort und für alle Chats</string>
+    <string name="settings_tokens_title">Antwortlimit</string>
+    <plurals name="tokens_count">
+        <item quantity="one">%d Token</item>
+        <item quantity="other">%d Token</item>
+    </plurals>
+    <string name="settings_tokens_caption">Wie viele Token das Modell pro Antwort ausgeben kann. Überlegungen verbrauchen dasselbe Limit. Wenn eine Antwort schon beim Überlegen abbricht, erhöhe den Wert. Ein höheres Limit bedeutet längeres Warten und kann den Kontext nicht überschreiten.</string>
+    <string name="settings_temperature_title">Temperatur</string>
+    <string name="settings_temperature_caption">Wie frei das Modell Wörter wählt. Niedriger ist genauer und besser reproduzierbar, höher ist abwechslungsreicher, aber anfälliger für Erfundenes.</string>
+    <string name="settings_temperature_exact">fast ohne Variation</string>
+    <string name="settings_temperature_balanced">ausgewogen</string>
+    <string name="settings_temperature_creative">kreativ</string>
+    <string name="settings_temperature_wild">unvorhersehbar</string>
+    <string name="settings_context_title">Kontext: %1$s</string>
+    <string name="settings_context_caption">Wie viel vom Gespräch das Modell im Speicher behält, zugleich die Obergrenze für das Limit oben. Der Wert wird automatisch anhand des Arbeitsspeichers gewählt und entscheidet, ob das Modell überhaupt läuft.</string>
+    <string name="settings_reset">Auf Standard zurücksetzen</string>
+
+    <!-- History drawer -->
+    <string name="history_title">Chatverlauf</string>
+    <string name="history_empty">Hier erscheinen deine Unterhaltungen</string>
+    <string name="history_deleted">Chat gelöscht</string>
+    <string name="history_session_meta">%1$s • %2$d Nachr.</string>
+
+    <!-- Model catalogue -->
+    <string name="catalog_title">Modellkatalog</string>
+    <string name="catalog_search_hint">GGUF-Modelle suchen…</string>
+    <string name="catalog_empty">Für „%1$s“ wurde nichts gefunden.\n\nHugging Face sucht nach einer exakten Übereinstimmung im Repository-Namen. Prüfe die Schreibweise (zum Beispiel „uncensored“ statt „uncensoured“) oder versuche eine kürzere Suche.</string>
+    <string name="catalog_empty_device_fit">Für „%1$s“ wurde nichts gefunden, das zu deinem Gerät passt.\n\nDie gefundenen Modelle sind zu groß für den verfügbaren Speicher. Deaktiviere „%2$s“, um alle Ergebnisse zu sehen, oder versuche eine andere Suche.</string>
+
+    <!-- Filters -->
+    <string name="filter_uncensored">Unzensiert</string>
+    <string name="device_fit_title">Optimal für mein Gerät</string>
+    <string name="device_scanning">Gerät wird geprüft…</string>
+    <string name="device_summary">%1$s RAM • %2$d Kerne • %3$s frei • %4$s\nEmpfohlen: Modelle bis %5$s (≈%6$s bei Q4)</string>
+    <string name="catalog_failed">Liste konnte nicht geladen werden: %1$s</string>
+    <string name="catalog_author_unknown">Community</string>
+    <string name="catalog_downloads">%1$s Downloads</string>
+    <string name="catalog_likes">%1$s Likes</string>
+
+    <!-- Model details sheet -->
+    <string name="details_description">Beschreibung</string>
+    <string name="details_description_missing">Der Autor hat zu diesem Modell keine Beschreibung hinzugefügt.</string>
+    <string name="details_files">Modelldateien</string>
+    <string name="details_files_missing">Dieses Repository enthält keine GGUF-Dateien</string>
+    <string name="details_failed">Daten konnten nicht abgerufen werden: %1$s</string>
+    <string name="details_retry">Wiederholen</string>
+    <string name="details_installed">Installiert</string>
+    <string name="details_too_large">Zu groß für dieses Gerät</string>
+    <string name="details_unquantised">Nicht quantisiert: zu langsam</string>
+    <string name="details_oversize_title">Das Modell startet möglicherweise nicht</string>
+    <string name="details_oversize_message">Die Datei ist %1$s groß, für dein Gerät werden höchstens %2$s empfohlen. Das Modell passt wahrscheinlich nicht in den Speicher, und das System wird die App schließen.\n\nTrotzdem herunterladen?</string>
+    <string name="details_oversize_confirm">Herunterladen</string>
+    <string name="download_started">Download gestartet</string>
+    <string name="download_finished">Modell heruntergeladen: %1$s</string>
+    <string name="download_failed">Download-Fehler: %1$s</string>
+    <string name="download_cancelled">Download abgebrochen</string>
+    <string name="download_waiting">Wird vorbereitet…</string>
+
+    <!-- Installed models sheet -->
+    <string name="models_title">Meine Modelle</string>
+    <string name="models_empty">Du hast noch keine Modelle heruntergeladen</string>
+    <string name="models_origin_unknown">Lokale Datei</string>
+    <string name="models_switched">Aktives Modell: %1$s</string>
+    <string name="models_delete_title">Modell löschen?</string>
+    <string name="models_delete_message">Die Datei „%1$s“ wird vom Gerät gelöscht.</string>
+    <string name="models_deleted">Modell gelöscht</string>
+    <string name="models_delete_active">Das gerade verwendete Modell kann nicht gelöscht werden</string>
+    <string name="models_free_space">Frei: %1$s</string>
+
+    <!-- Shared -->
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_delete">Löschen</string>
+    <string name="common_close">Schließen</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_send">Senden</string>
+    <string name="cd_stop">Generierung stoppen</string>
+    <string name="cd_open_history">Verlauf öffnen</string>
+    <string name="cd_back">Zurück</string>
+    <string name="cd_delete_chat">Chat löschen</string>
+    <string name="cd_delete_model">Modell löschen</string>
+    <string name="cd_copy_answer">Antwort kopieren</string>
+    <string name="cd_download_file">Datei herunterladen</string>
+    <string name="cd_cancel_download">Download abbrechen</string>
+</resources>

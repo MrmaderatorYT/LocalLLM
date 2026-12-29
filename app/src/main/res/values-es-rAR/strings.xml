@@ -1,0 +1,37 @@
+<resources>
+    <!-- Chat -->
+    <string name="chat_empty_title">Empezá una conversación</string>
+    <string name="chat_no_model_subtitle">Descargá un modelo de Hugging Face para empezar a chatear</string>
+
+    <!-- Diagnostics for a model that refuses to load -->
+    <string name="load_error_file_missing">No se encontró el archivo del modelo. Es posible que se haya eliminado. Descargá el modelo de nuevo.</string>
+    <string name="load_error_file_empty">El archivo del modelo está vacío. Eliminalo y descargalo de nuevo.</string>
+    <string name="load_error_not_gguf">El archivo no es un GGUF válido. Lo más probable es que la descarga se haya interrumpido. Eliminalo e intentá de nuevo.</string>
+    <string name="load_error_not_standalone">Es un archivo auxiliar (un proyector visual mmproj o una parte de un modelo dividido), no un modelo independiente. Elegí un archivo de pesos normal, por ejemplo con el sufijo Q4_K_M.</string>
+    <string name="load_error_unsupported">llama.cpp no pudo abrir este modelo. Lo más probable es que su arquitectura sea más reciente que la versión integrada de llama.cpp o que falte memoria RAM. Probá con un modelo más chico.</string>
+    <string name="load_error_context">Los pesos se cargaron, pero no se pudo crear el contexto por falta de memoria. Probá con un modelo más chico.</string>
+    <!-- Reasoning trace -->
+    <string name="chat_answer_truncated">No hay respuesta: el límite de tokens se agotó durante el razonamiento. Acortá el razonamiento en el menú «Razonamiento del modelo» o hacé una pregunta más concreta.</string>
+
+    <string name="chat_no_model_selected">Primero seleccioná un modelo</string>
+
+    <!-- Generation settings -->
+    <string name="action_generation_settings">Configuración de generación</string>
+    <string name="settings_title">Configuración de generación</string>
+    <string name="settings_subtitle">Se aplica de inmediato a todos los chats</string>
+    <string name="settings_tokens_caption">Cuántos tokens puede generar el modelo en cada turno. El razonamiento consume el mismo límite, así que, si una respuesta se corta mientras el modelo razona, aumentá este valor. Un límite mayor implica más espera y no puede superar el contexto.</string>
+
+    <!-- History drawer -->
+    <string name="history_empty">Tus conversaciones van a aparecer acá</string>
+
+    <!-- Model catalogue -->
+    <string name="catalog_empty">No se encontró nada para «%1$s».\n\nHugging Face busca una coincidencia exacta en el nombre del repositorio. Revisá la ortografía (por ejemplo, «uncensored» y no «uncensoured») o probá con una búsqueda más corta.</string>
+    <string name="catalog_empty_device_fit">No se encontró nada adecuado para tu dispositivo con «%1$s».\n\nLos modelos encontrados son demasiado grandes para la memoria disponible. Desactivá «%2$s» para ver todos los resultados o probá con otra búsqueda.</string>
+
+    <!-- Model details sheet -->
+    <string name="details_description_missing">El autor no agregó una descripción de este modelo.</string>
+    <string name="details_oversize_message">El archivo ocupa %1$s y el máximo recomendado para tu dispositivo es %2$s. Lo más probable es que el modelo no entre en la memoria y el sistema cierre la aplicación.\n\n¿Descargar de todos modos?</string>
+
+    <!-- Installed models sheet -->
+    <string name="models_empty">Todavía no descargaste ningún modelo</string>
+</resources>

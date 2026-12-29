@@ -1,0 +1,144 @@
+<resources>
+    <!-- Chat -->
+    <string name="chat_title">Lokalna SI</string>
+    <string name="chat_input_hint">Wiadomość…</string>
+    <string name="chat_empty_title">Rozpocznij rozmowę</string>
+    <string name="chat_empty_subtitle">Model działa w pełni offline, na Twoim urządzeniu</string>
+    <string name="chat_no_model_title">Nie wybrano modelu</string>
+    <string name="chat_no_model_subtitle">Pobierz model z Hugging Face, aby zacząć rozmowę</string>
+    <string name="chat_open_catalog">Otwórz katalog</string>
+    <string name="chat_model_loading">Wczytywanie modelu do pamięci…</string>
+    <string name="chat_model_ready">Gotowe: %1$s</string>
+    <string name="chat_model_failed_title">Nie udało się wczytać modelu</string>
+    <string name="chat_stage_queued">W kolejce…</string>
+    <string name="chat_stage_preparing">Przygotowywanie kontekstu (to najdłuższy etap)…</string>
+    <string name="chat_stage_generating">Generowanie odpowiedzi…</string>
+    <string name="chat_busy">Model wciąż pracuje nad poprzednim zapytaniem</string>
+
+    <!-- Diagnostics for a model that refuses to load -->
+    <string name="load_error_file_missing">Nie znaleziono pliku modelu. Możliwe, że został usunięty. Pobierz model ponownie.</string>
+    <string name="load_error_file_empty">Plik modelu jest pusty. Usuń go i pobierz ponownie.</string>
+    <string name="load_error_lfs_pointer">Zamiast wag pobrano plik zastępczy Git LFS. Zwykle oznacza to repozytorium z ograniczonym dostępem (gated), które wymaga zaakceptowania licencji na stronie Hugging Face.</string>
+    <string name="load_error_not_gguf">Plik nie jest prawidłowym plikiem GGUF. Pobieranie najprawdopodobniej zostało przerwane. Usuń go i spróbuj ponownie.</string>
+    <string name="load_error_not_standalone">To plik pomocniczy (projektor obrazu mmproj lub część podzielonego modelu), a nie samodzielny model. Wybierz zwykły plik wag, na przykład z końcówką Q4_K_M.</string>
+    <string name="load_error_unsupported">llama.cpp nie może otworzyć tego modelu. Najprawdopodobniej jego architektura jest nowsza niż wbudowana wersja llama.cpp albo brakuje pamięci RAM. Spróbuj mniejszego modelu.</string>
+    <string name="load_error_context">Wagi zostały wczytane, ale nie udało się utworzyć kontekstu, bo brakuje pamięci. Spróbuj mniejszego modelu.</string>
+    <!-- Reasoning trace -->
+    <string name="chat_reasoning">Jak rozumował model</string>
+    <string name="chat_reasoning_active">Model myśli…</string>
+    <string name="chat_answer_truncated">Brak odpowiedzi: limit tokenów wyczerpał się już podczas rozumowania. Skróć rozumowanie w menu „Rozumowanie modelu” lub zadaj bardziej konkretne pytanie.</string>
+    <string name="reasoning_title">Rozumowanie modelu</string>
+    <string name="reasoning_off">Bez rozumowania (odpowiedź od razu)</string>
+    <string name="reasoning_default">Domyślne dla modelu</string>
+    <string name="reasoning_minimal">Minimalne</string>
+    <string name="reasoning_low">Krótkie</string>
+    <string name="reasoning_medium">Średnie</string>
+    <string name="reasoning_high">Długie</string>
+    <string name="reasoning_max">Maksymalne</string>
+    <string name="reasoning_applied">Rozumowanie: %1$s</string>
+
+    <string name="chat_generation_stopped">Zatrzymano generowanie</string>
+    <string name="chat_generation_failed">Błąd generowania: %1$s</string>
+    <string name="chat_copied">Skopiowano odpowiedź</string>
+    <string name="chat_no_model_selected">Najpierw wybierz model</string>
+
+    <string name="role_assistant">Asystent</string>
+
+    <!-- Toolbar and menu -->
+    <string name="action_new_chat">Nowy czat</string>
+    <string name="action_installed_models">Moje modele</string>
+    <string name="action_catalog">Katalog Hugging Face</string>
+    <string name="action_rich_format">Format Notion (Markdown + LaTeX)</string>
+    <string name="format_rich_enabled">Włączono odpowiedzi w formacie Notion</string>
+    <string name="format_rich_disabled">Wyłączono odpowiedzi w formacie Notion</string>
+
+    <!-- Generation settings -->
+    <string name="action_generation_settings">Ustawienia generowania</string>
+    <string name="settings_title">Ustawienia generowania</string>
+    <string name="settings_subtitle">Działają od razu, we wszystkich czatach</string>
+    <string name="settings_tokens_title">Limit odpowiedzi</string>
+    <plurals name="tokens_count">
+        <item quantity="one">%d token</item>
+        <item quantity="few">%d tokeny</item>
+        <item quantity="many">%d tokenów</item>
+        <item quantity="other">%d tokenu</item>
+    </plurals>
+    <string name="settings_tokens_caption">Ile tokenów model może wygenerować w jednej turze. Rozumowanie zużywa ten sam limit, więc jeśli odpowiedź urywa się na etapie rozumowania, zwiększ tę wartość. Wyższy limit oznacza dłuższe oczekiwanie i nie może przekroczyć kontekstu.</string>
+    <string name="settings_temperature_title">Temperatura</string>
+    <string name="settings_temperature_caption">Jak swobodnie model dobiera słowa. Niżej: dokładniej i bardziej powtarzalnie. Wyżej: bardziej różnorodnie, ale z większym ryzykiem zmyśleń.</string>
+    <string name="settings_temperature_exact">prawie bez różnic</string>
+    <string name="settings_temperature_balanced">wyważona</string>
+    <string name="settings_temperature_creative">kreatywna</string>
+    <string name="settings_temperature_wild">nieprzewidywalna</string>
+    <string name="settings_context_title">Kontekst: %1$s</string>
+    <string name="settings_context_caption">Jak dużą część rozmowy model trzyma w pamięci. To także górna granica limitu powyżej. Wartość jest dobierana automatycznie do ilości pamięci RAM i decyduje o tym, czy model w ogóle się uruchomi.</string>
+    <string name="settings_reset">Przywróć domyślne</string>
+
+    <!-- History drawer -->
+    <string name="history_title">Historia czatów</string>
+    <string name="history_empty">Tutaj pojawią się Twoje rozmowy</string>
+    <string name="history_deleted">Usunięto czat</string>
+    <string name="history_session_meta">%1$s • %2$d wiad.</string>
+
+    <!-- Model catalogue -->
+    <string name="catalog_title">Katalog modeli</string>
+    <string name="catalog_search_hint">Szukaj modeli GGUF…</string>
+    <string name="catalog_empty">Brak wyników dla „%1$s”.\n\nHugging Face szuka dokładnego dopasowania w nazwie repozytorium. Sprawdź pisownię (na przykład „uncensored”, a nie „uncensoured”) lub spróbuj krótszego zapytania.</string>
+    <string name="catalog_empty_device_fit">Brak modeli pasujących do Twojego urządzenia dla „%1$s”.\n\nZnalezione modele są za duże na dostępną pamięć. Wyłącz „%2$s”, aby zobaczyć wszystkie wyniki, lub spróbuj innego zapytania.</string>
+
+    <!-- Filters -->
+    <string name="filter_uncensored">Bez cenzury</string>
+    <string name="device_fit_title">Najlepsze dla mojego urządzenia</string>
+    <string name="device_scanning">Skanowanie urządzenia…</string>
+    <string name="device_summary">%1$s RAM • rdzenie: %2$d • wolne: %3$s • %4$s\nZalecane modele do %5$s (≈%6$s w Q4)</string>
+    <string name="catalog_failed">Nie udało się pobrać listy: %1$s</string>
+    <string name="catalog_author_unknown">Społeczność</string>
+    <string name="catalog_downloads">Pobrania: %1$s</string>
+    <string name="catalog_likes">Polubienia: %1$s</string>
+
+    <!-- Model details sheet -->
+    <string name="details_description">Opis</string>
+    <string name="details_description_missing">Autor nie dodał opisu tego modelu.</string>
+    <string name="details_files">Pliki modelu</string>
+    <string name="details_files_missing">W tym repozytorium nie ma plików GGUF</string>
+    <string name="details_failed">Nie udało się pobrać danych: %1$s</string>
+    <string name="details_retry">Ponów</string>
+    <string name="details_installed">Zainstalowano</string>
+    <string name="details_too_large">Za duży dla urządzenia</string>
+    <string name="details_unquantised">Bez kwantyzacji: zbyt wolny</string>
+    <string name="details_oversize_title">Model może się nie uruchomić</string>
+    <string name="details_oversize_message">Plik ma rozmiar %1$s, a dla Twojego urządzenia zalecane jest maksymalnie %2$s. Model najprawdopodobniej nie zmieści się w pamięci i system zamknie aplikację.\n\nPobrać mimo to?</string>
+    <string name="details_oversize_confirm">Pobierz</string>
+    <string name="download_started">Rozpoczęto pobieranie</string>
+    <string name="download_finished">Pobrano model: %1$s</string>
+    <string name="download_failed">Błąd pobierania: %1$s</string>
+    <string name="download_cancelled">Anulowano pobieranie</string>
+    <string name="download_waiting">Przygotowywanie…</string>
+
+    <!-- Installed models sheet -->
+    <string name="models_title">Moje modele</string>
+    <string name="models_empty">Nie masz jeszcze żadnych pobranych modeli</string>
+    <string name="models_origin_unknown">Plik lokalny</string>
+    <string name="models_switched">Aktywny model: %1$s</string>
+    <string name="models_delete_title">Usunąć model?</string>
+    <string name="models_delete_message">Plik „%1$s” zostanie usunięty z urządzenia.</string>
+    <string name="models_deleted">Usunięto model</string>
+    <string name="models_delete_active">Nie można usunąć modelu, który jest teraz używany</string>
+    <string name="models_free_space">Wolne: %1$s</string>
+
+    <!-- Shared -->
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_delete">Usuń</string>
+    <string name="common_close">Zamknij</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_send">Wyślij</string>
+    <string name="cd_stop">Zatrzymaj generowanie</string>
+    <string name="cd_open_history">Otwórz historię</string>
+    <string name="cd_back">Wstecz</string>
+    <string name="cd_delete_chat">Usuń czat</string>
+    <string name="cd_delete_model">Usuń model</string>
+    <string name="cd_copy_answer">Kopiuj odpowiedź</string>
+    <string name="cd_download_file">Pobierz plik</string>
+    <string name="cd_cancel_download">Anuluj pobieranie</string>
+</resources>

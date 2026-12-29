@@ -55,6 +55,10 @@ android {
     buildFeatures {
         viewBinding true
     }
+    androidResources {
+        // Offers every values-xx folder in Android 13+ per-app language settings.
+        generateLocaleConfig = true
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
